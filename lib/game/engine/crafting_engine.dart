@@ -1,0 +1,200 @@
+import 'dart:math';
+
+import '../data/items.dart';
+import '../data/materials.dart';
+import '../data/races_classes.dart';
+import '../data/recipes.dart';
+import '../models/defs.dart';
+import '../models/player.dart';
+import '../models/rarity.dart';
+
+// Crafting: si mettono materiali in una postazione e si prova.
+// Conta il TIPO di materiale; quali materiali usi decide la rarità.
+// Un tentativo sbagliato consuma comunque i materiali.
+
+class CraftOutcome {
+  final bool success;
+  final RecipeDef? recipe;
+  final GameItem? item;
+  final bool newRecipe;
+  final bool luckyUpgrade;
+  final String message;
+
+  const CraftOutcome({
+    required this.success,
+    required this.message,
+    this.recipe,
+    this.item,
+    this.newRecipe = false,
+    this.luckyUpgrade = false,
+  });
+}
+
+/// Conta i materiali scelti per categoria.
+Map<MaterialCategory, int> categoryCounts(Map<String, int> chosen) {
+  final out = <MaterialCategory, int>{};
+  chosen.forEach((id, qty) {
+    final m = materialById(id);
+    if (m == null || qty <= 0) return;
+    out[m.category] = (out[m.category] ?? 0) + qty;
+  });
+  return out;
+}
+
+bool _sameRequirement(Map<MaterialCategory, int> a, Map<MaterialCategory, int> b) {
+  if (a.length != b.length) return false;
+  for (final e in a.entries) {
+    if (b[e.key] != e.value) return false;
+  }
+  return true;
+}
+
+/// La ricetta della postazione che corrisponde ai materiali scelti, se esiste.
+RecipeDef? matchRecipe(Station station, Map<String, int> chosen) {
+  final counts = categoryCounts(chosen);
+  for (final r in recipes) {
+    if (r.station == station && _sameRequirement(r.requirement, counts)) return r;
+  }
+  return null;
+}
+
+/// Rarità di base: media delle rarità dei materiali, arrotondata per difetto.
+Rarity baseRarity(Map<String, int> chosen) {
+  var total = 0;
+  var units = 0;
+  chosen.forEach((id, qty) {
+    final m = materialById(id);
+    if (m == null || qty <= 0) return;
+    total += m.rarity.index * qty;
+    units += qty;
+  });
+  if (units == 0) return Rarity.comune;
+  return Rarity.values[(total / units).floor()];
+}
+
+List<Elemento> _rollElements(Rarity rarity, Map<String, int> chosen, Random rng) {
+  final count = rarity.effectCount;
+  if (count == 0) return const [];
+  final allowed =
+      Elemento.values.where((e) => e.minRarity.index <= rarity.index).toList();
+
+  // Gli elementi dei materiali usati hanno la precedenza.
+  final weights = <Elemento, int>{};
+  chosen.forEach((id, qty) {
+    final el = materialById(id)?.element;
+    if (el != null && allowed.contains(el)) {
+      weights[el] = (weights[el] ?? 0) + qty;
+    }
+  });
+  final fromMaterials = weights.keys.toList()
+    ..sort((a, b) => weights[b]!.compareTo(weights[a]!));
+
+  final result = <Elemento>[];
+  for (final el in fromMaterials) {
+    if (result.length >= count) break;
+    result.add(el);
+  }
+  final rest = allowed.where((e) => !result.contains(e)).toList()..shuffle(rng);
+  for (final el in rest) {
+    if (result.length >= count) break;
+    result.add(el);
+  }
+  return result;
+}
+
+/// Prova a creare un oggetto. Modifica [p]: consuma i materiali e,
+/// se la combinazione è giusta, aggiunge l'oggetto e impara la ricetta.
+CraftOutcome attemptCraft(
+  PlayerCharacter p,
+  Station station,
+  Map<String, int> chosen,
+  Random rng,
+) {
+  final clean = Map<String, int>.from(chosen)..removeWhere((_, q) => q <= 0);
+  if (clean.isEmpty) {
+    return const CraftOutcome(success: false, message: 'Metti almeno un materiale.');
+  }
+  for (final e in clean.entries) {
+    if (p.materialCount(e.key) < e.value) {
+      return const CraftOutcome(success: false, message: 'Non hai abbastanza materiali.');
+    }
+  }
+
+  final recipe = matchRecipe(station, clean);
+  clean.forEach((id, qty) => p.removeMaterial(id, qty));
+  p.craftAttempts++;
+
+  if (recipe == null) {
+    return const CraftOutcome(
+      success: false,
+      message: 'Non succede niente di buono. I materiali sono andati perduti.',
+    );
+  }
+
+  var rarity = baseRarity(clean);
+  var lucky = false;
+  if (rarity != Rarity.leggendario && rng.nextDouble() < 0.05) {
+    rarity = rarity.next;
+    lucky = true;
+  }
+  final race = raceById(p.raceId);
+  if (station == Station.fucina &&
+      rarity != Rarity.leggendario &&
+      rng.nextDouble() < race.forgeBonus) {
+    rarity = rarity.next;
+    lucky = true;
+  }
+
+  final template = itemTemplateFor(recipe);
+  final elements = template.kind == ItemKind.arma
+      ? _rollElements(rarity, clean, rng)
+      : const <Elemento>[];
+  final item = GameItem(
+    uid: newUid(),
+    templateId: template.id,
+    rarity: rarity,
+    elements: elements,
+  );
+  p.addItem(item);
+  p.craftSuccesses++;
+  final isNew = p.knownRecipes.add(recipe.id);
+
+  return CraftOutcome(
+    success: true,
+    recipe: recipe,
+    item: item,
+    newRecipe: isNew,
+    luckyUpgrade: lucky,
+    message: isNew
+        ? 'Hai scoperto una nuova ricetta: ${template.name}!'
+        : 'Hai creato: ${template.name}.',
+  );
+}
+
+ItemTemplate itemTemplateFor(RecipeDef r) => templateById(r.outputId);
+
+/// Proposta automatica di materiali per una ricetta conosciuta:
+/// usa prima i materiali meno rari, per non sprecare quelli preziosi.
+/// Ritorna null se non hai abbastanza materiali.
+Map<String, int>? autoFill(PlayerCharacter p, RecipeDef r, {bool preferRare = false}) {
+  final out = <String, int>{};
+  for (final req in r.requirement.entries) {
+    final owned = p.materials.entries
+        .where((e) => materialById(e.key)?.category == req.key && e.value > 0)
+        .toList()
+      ..sort((a, b) {
+        final ra = materialById(a.key)!.rarity.index;
+        final rb = materialById(b.key)!.rarity.index;
+        return preferRare ? rb.compareTo(ra) : ra.compareTo(rb);
+      });
+    var need = req.value;
+    for (final e in owned) {
+      if (need == 0) break;
+      final take = min(need, e.value);
+      out[e.key] = (out[e.key] ?? 0) + take;
+      need -= take;
+    }
+    if (need > 0) return null;
+  }
+  return out;
+}
