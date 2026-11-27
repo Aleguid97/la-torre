@@ -185,7 +185,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.raro,
       element: Elemento.vampiro,
       value: 35,
-      description: 'Pulsa ancora. Le armi che lo assorbono hanno sete.'),
+      description: 'Pulsa ancora. Due fiale e un po\' d\'argento lunare, dicono, fanno un pugnale assetato.'),
   MaterialDef(
       id: 'nebbia_condensata',
       name: 'Nebbia condensata',
@@ -200,7 +200,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.raro,
       element: Elemento.gelo,
       value: 35,
-      description: 'Freddo come una tomba. Infonde gelo.'),
+      description: 'Freddo come una tomba. Con due spine di folletto diventerebbe un arco di nebbia.'),
   MaterialDef(
       id: 'scaglia_lucertola',
       name: 'Scaglia di lucertola',
@@ -273,7 +273,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.epico,
       element: Elemento.fulmine,
       value: 120,
-      description: 'Vibra di energia. Infonde il fulmine.'),
+      description: 'Vibra di energia. Incastonato su un bastone scaricherebbe fulmini.'),
   MaterialDef(
       id: 'carne_verme',
       name: 'Carne di verme',
@@ -339,7 +339,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.raro,
       element: Elemento.fuoco,
       value: 45,
-      description: 'Non si spegne mai. Infonde il fuoco.'),
+      description: 'Non si spegne mai. Brann giura che col bronzo antico diventa una lama che arde.'),
   MaterialDef(
       id: 'bronzo_ossidato',
       name: 'Bronzo ossidato',
@@ -360,7 +360,7 @@ const materials = <MaterialDef>[
       category: MaterialCategory.metallo,
       rarity: Rarity.raro,
       value: 50,
-      description: 'Il metallo di cui è fatto il Colosso.'),
+      description: 'Il metallo di cui è fatto il Colosso. Tre pezzi e una pietra di gargoyle fanno una corazza.'),
   MaterialDef(
       id: 'nucleo_bronzo',
       name: 'Nucleo di bronzo',
@@ -368,7 +368,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.epico,
       element: Elemento.fulmine,
       value: 150,
-      description: 'Il motore del Colosso. Crepita di energia.'),
+      description: 'Il motore del Colosso. Crepita di energia: in un\'ascia, il tuono.'),
   MaterialDef(
       id: 'cuore_guardiano',
       name: 'Cuore del Guardiano',
@@ -376,7 +376,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.leggendario,
       element: Elemento.fuoco,
       value: 500,
-      description: 'Arde di una volontà antica.'),
+      description: 'Arde di una volontà antica. Solo questo cuore può dare vita a un\'arma leggendaria.'),
 ];
 
 final Map<String, MaterialDef> materialsById = {

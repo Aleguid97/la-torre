@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio/game_music.dart';
+import '../../data/achievements.dart';
 import '../../data/floors.dart';
 import '../../data/races_classes.dart';
 import '../../engine/exploration_engine.dart';
@@ -16,6 +18,7 @@ import 'floor_screen.dart';
 import 'inventory_screen.dart';
 import 'shop_screen.dart';
 import 'tower_screen.dart';
+import 'trophies_screen.dart';
 
 class TownScreen extends ConsumerWidget {
   const TownScreen({super.key});
@@ -27,11 +30,20 @@ class TownScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(gameProvider).active;
     if (p == null) return const SizedBox.shrink();
+    GameMusic.play(p.inTower ? MusicTrack.torre : MusicTrack.citta);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Città di Valguado'),
         actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: GameMusic.enabled,
+            builder: (_, on, _) => IconButton(
+              tooltip: on ? 'Spegni la musica' : 'Accendi la musica',
+              icon: Icon(on ? Icons.music_note : Icons.music_off),
+              onPressed: () => GameMusic.setEnabled(!on),
+            ),
+          ),
           PopupMenuButton<String>(
             onSelected: (v) {
               if (v == 'profiles') ref.read(gameProvider.notifier).closeCharacter();
@@ -103,6 +115,14 @@ class TownScreen extends ConsumerWidget {
             onTap: () => _open(context, const CommissionsScreen()),
           ),
           _PlaceCard(
+            title: 'Sala dei Trofei',
+            subtitle: 'Trofei sbloccati: ${p.achievements.length} di ${achievements.length}.',
+            icon: Icons.emoji_events,
+            color: GameColors.gold,
+            asset: 'assets/game/places/trofei.png',
+            onTap: () => _open(context, const TrophiesScreen()),
+          ),
+          _PlaceCard(
             title: 'Zaino e scheda',
             subtitle: 'Equipaggiamento, oggetti, materiali e abilità.',
             icon: Icons.backpack,
@@ -169,16 +189,16 @@ class _HeroCard extends StatelessWidget {
               )
             else
               const Text('Livello massimo raggiunto', style: TextStyle(color: GameColors.xp)),
-            if (p.food != null) ...[
-              const SizedBox(height: 10),
+            for (final f in p.foods) ...[
+              const SizedBox(height: 8),
               Row(
                 children: [
                   const Icon(Icons.lunch_dining, size: 16, color: GameColors.gold),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${p.food!.name}: ${p.food!.stats.describe()} '
-                      '(ancora ${p.food!.fightsLeft} combattimenti)',
+                      '${f.name}: ${f.stats.describe()} '
+                      '(ancora ${f.fightsLeft} combattimenti)',
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),

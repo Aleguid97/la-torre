@@ -49,11 +49,26 @@ bool _sameRequirement(Map<MaterialCategory, int> a, Map<MaterialCategory, int> b
   return true;
 }
 
+/// Se [chosen] soddisfa [r], ritorna true. Prima si tolgono i materiali
+/// precisi, poi il resto deve corrispondere esattamente ai tipi richiesti.
+bool recipeMatches(RecipeDef r, Map<String, int> chosen) {
+  final rest = Map<String, int>.from(chosen);
+  for (final e in r.exact.entries) {
+    final have = rest[e.key] ?? 0;
+    if (have < e.value) return false;
+    rest[e.key] = have - e.value;
+  }
+  rest.removeWhere((_, q) => q <= 0);
+  return _sameRequirement(r.requirement, categoryCounts(rest));
+}
+
 /// La ricetta della postazione che corrisponde ai materiali scelti, se esiste.
+/// Le ricette uniche hanno la precedenza su quelle generiche.
 RecipeDef? matchRecipe(Station station, Map<String, int> chosen) {
-  final counts = categoryCounts(chosen);
-  for (final r in recipes) {
-    if (r.station == station && _sameRequirement(r.requirement, counts)) return r;
+  final candidates = recipes.where((r) => r.station == station).toList()
+    ..sort((a, b) => (b.isUnique ? 1 : 0).compareTo(a.isUnique ? 1 : 0));
+  for (final r in candidates) {
+    if (recipeMatches(r, chosen)) return r;
   }
   return null;
 }
@@ -131,24 +146,32 @@ CraftOutcome attemptCraft(
     );
   }
 
-  var rarity = baseRarity(clean);
-  var lucky = false;
-  if (rarity != Rarity.leggendario && rng.nextDouble() < 0.05) {
-    rarity = rarity.next;
-    lucky = true;
-  }
-  final race = raceById(p.raceId);
-  if (station == Station.fucina &&
-      rarity != Rarity.leggendario &&
-      rng.nextDouble() < race.forgeBonus) {
-    rarity = rarity.next;
-    lucky = true;
-  }
-
   final template = itemTemplateFor(recipe);
-  final elements = template.kind == ItemKind.arma
-      ? _rollElements(rarity, clean, rng)
-      : const <Elemento>[];
+  var lucky = false;
+  Rarity rarity;
+  List<Elemento> elements;
+  final fixed = recipe.fixedRarity;
+  if (fixed != null) {
+    // Oggetto unico: rarità ed elementi sono sempre quelli.
+    rarity = fixed;
+    elements = recipe.fixedElements;
+  } else {
+    rarity = baseRarity(clean);
+    if (rarity != Rarity.leggendario && rng.nextDouble() < 0.05) {
+      rarity = rarity.next;
+      lucky = true;
+    }
+    final race = raceById(p.raceId);
+    if (station == Station.fucina &&
+        rarity != Rarity.leggendario &&
+        rng.nextDouble() < race.forgeBonus) {
+      rarity = rarity.next;
+      lucky = true;
+    }
+    elements = template.kind == ItemKind.arma
+        ? _rollElements(rarity, clean, rng)
+        : const <Elemento>[];
+  }
   final item = GameItem(
     uid: newUid(),
     templateId: template.id,
@@ -174,12 +197,19 @@ CraftOutcome attemptCraft(
 ItemTemplate itemTemplateFor(RecipeDef r) => templateById(r.outputId);
 
 /// Proposta automatica di materiali per una ricetta conosciuta:
-/// usa prima i materiali meno rari, per non sprecare quelli preziosi.
-/// Ritorna null se non hai abbastanza materiali.
+/// prima i materiali precisi, poi per i tipi usa i materiali meno rari,
+/// per non sprecare quelli preziosi. Ritorna null se non bastano.
 Map<String, int>? autoFill(PlayerCharacter p, RecipeDef r, {bool preferRare = false}) {
+  final available = Map<String, int>.from(p.materials);
   final out = <String, int>{};
+  for (final e in r.exact.entries) {
+    final have = available[e.key] ?? 0;
+    if (have < e.value) return null;
+    available[e.key] = have - e.value;
+    out[e.key] = e.value;
+  }
   for (final req in r.requirement.entries) {
-    final owned = p.materials.entries
+    final owned = available.entries
         .where((e) => materialById(e.key)?.category == req.key && e.value > 0)
         .toList()
       ..sort((a, b) {
@@ -192,9 +222,13 @@ Map<String, int>? autoFill(PlayerCharacter p, RecipeDef r, {bool preferRare = fa
       if (need == 0) break;
       final take = min(need, e.value);
       out[e.key] = (out[e.key] ?? 0) + take;
+      available[e.key] = e.value - take;
       need -= take;
     }
     if (need > 0) return null;
   }
+  // Un autoFill generico non deve finire per creare per sbaglio un oggetto unico.
+  final match = matchRecipe(r.station, out);
+  if (match != null && match.id != r.id) return null;
   return out;
 }

@@ -365,6 +365,13 @@ class ItemTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (item.template.unique) ...[
+            const SizedBox(width: 6),
+            Tooltip(
+              message: 'Oggetto unico',
+              child: Icon(Icons.star, size: 16, color: item.rarity.color),
+            ),
+          ],
           if (equipped) ...[
             const SizedBox(width: 6),
             const Icon(Icons.check_circle, size: 16, color: GameColors.gold),

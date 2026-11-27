@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio/game_music.dart';
 import '../../data/races_classes.dart';
 import '../../engine/combat_engine.dart';
 import '../../engine/progression.dart';
@@ -25,6 +26,7 @@ class _CombatScreenState extends ConsumerState<CombatScreen> {
   @override
   void initState() {
     super.initState();
+    GameMusic.play(MusicTrack.combattimento);
     _fixTarget();
     // Uno scontro può finire prima ancora di iniziare (es. nemici più veloci).
     if (e.isOver) {
@@ -32,6 +34,13 @@ class _CombatScreenState extends ConsumerState<CombatScreen> {
         if (mounted) setState(_finish);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    // Dopo una sconfitta si torna in città, altrimenti si resta nella torre.
+    GameMusic.play(_summary?.outcome == CombatPhase.defeat ? MusicTrack.citta : MusicTrack.torre);
+    super.dispose();
   }
 
   void _fixTarget() {
@@ -276,10 +285,10 @@ class _EnemyCard extends StatelessWidget {
           child: Column(
             children: [
               GameArt(
-                asset: 'assets/game/monsters/${m.id}.png',
+                asset: 'assets/game/monsters/${m.id}.jpg',
                 fallbackIcon: m.icon,
                 color: m.color,
-                size: m.isBoss ? 110 : 64,
+                size: m.isBoss ? 140 : 84,
               ),
               const SizedBox(height: 6),
               Text(

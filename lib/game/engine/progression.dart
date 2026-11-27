@@ -25,8 +25,9 @@ Stats totalStats(PlayerCharacter p) {
     if (item == null) continue;
     s = s + item.bonusStats + Stats(difesa: item.defense.toDouble());
   }
-  final food = p.food;
-  if (food != null) s = s + food.stats;
+  for (final f in p.foods) {
+    s = s + f.stats;
+  }
   return s;
 }
 

@@ -116,7 +116,7 @@ class _BuyRecipes extends ConsumerWidget {
             leading: Icon(r.station.icon, color: r.station.color),
             title: Text('${templateById(r.outputId).name} · ${r.station.label}'),
             subtitle: Text(
-              p.knownRecipes.contains(r.id) ? r.describeRequirement() : 'Pergamena sigillata',
+              p.knownRecipes.contains(r.id) ? describeRecipe(r) : 'Pergamena sigillata',
             ),
             trailing: p.knownRecipes.contains(r.id)
                 ? const Text('Conosciuta', style: TextStyle(color: GameColors.textDim))

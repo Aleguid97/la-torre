@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/achievements.dart';
 import '../data/floors.dart';
+import '../data/food.dart';
 import '../data/materials.dart';
 import '../data/monsters.dart';
 import '../data/races_classes.dart';
@@ -26,11 +28,18 @@ class GameState {
   final bool loaded;
   final int version;
 
+  /// Trofei appena sbloccati e un contatore che cambia a ogni nuovo sblocco,
+  /// così l'interfaccia sa quando mostrare l'avviso.
+  final List<String> unlocked;
+  final int unlockSeq;
+
   const GameState({
     required this.saves,
     required this.activeId,
     required this.loaded,
     this.version = 0,
+    this.unlocked = const [],
+    this.unlockSeq = 0,
   });
 
   PlayerCharacter? get active {
@@ -108,15 +117,31 @@ class GameController extends Notifier<GameState> {
 
   /// Pubblica il nuovo stato e salva su disco (in coda, uno alla volta).
   void _commit() {
+    final active = state.active;
+    final fresh = active == null ? const <String>[] : _checkAchievements(active);
     state = GameState(
       saves: state.saves,
       activeId: state.activeId,
       loaded: true,
       version: state.version + 1,
+      unlocked: fresh.isEmpty ? state.unlocked : fresh,
+      unlockSeq: fresh.isEmpty ? state.unlockSeq : state.unlockSeq + 1,
     );
     final saves = List<PlayerCharacter>.from(state.saves);
     final activeId = state.activeId;
     _saveQueue = _saveQueue.then((_) => _repo.save(saves, activeId)).catchError((_) {});
+  }
+
+  /// Sblocca i trofei raggiunti e paga le ricompense. Ritorna gli id nuovi.
+  List<String> _checkAchievements(PlayerCharacter p) {
+    final fresh = <String>[];
+    for (final a in achievements) {
+      if (p.achievements.contains(a.id) || !a.isMet(p)) continue;
+      p.achievements.add(a.id);
+      p.coins += a.rewardCoins;
+      fresh.add(a.id);
+    }
+    return fresh;
   }
 
   // ─── Profili ────────────────────────────────────────────────────────────
@@ -206,13 +231,61 @@ class GameController extends Notifier<GameState> {
     _commit();
   }
 
+  /// Mangia un piatto cotto: cura (se sei nella torre) e aggiunge il suo bonus.
+  /// Piatti diversi si sommano; lo stesso piatto rinnova la durata.
   String? eat(String uid) {
     final p = _p;
     final item = p.itemByUid(uid);
     if (item == null || item.kind != ItemKind.cibo) return 'Non è cibo.';
-    p.food = FoodBuff(name: item.name, stats: item.foodBuff, fightsLeft: item.foodFights);
+    final buff = FoodBuff(
+      templateId: item.templateId,
+      name: item.name,
+      stats: item.foodBuff,
+      fightsLeft: item.foodFights,
+    );
+    final idx = p.foods.indexWhere((f) => f.templateId == item.templateId);
+    if (idx >= 0) {
+      // Tiene il bonus più forte e la durata più lunga.
+      final old = p.foods[idx];
+      double weight(FoodBuff f) =>
+          f.stats.vita * 0.25 + f.stats.forza + f.stats.difesa + f.stats.agilita + f.stats.magia;
+      final stronger = weight(buff) >= weight(old) ? buff : old;
+      p.foods[idx] = stronger.withFights(max(old.fightsLeft, buff.fightsLeft));
+    } else {
+      p.foods.add(buff);
+    }
     p.consumeOne(uid);
-    if (!p.inTower) p.hp = maxHp(p);
+    p.bump('meals');
+    final mx = maxHp(p);
+    if (p.inTower) {
+      p.hp = min(mx, p.hp + (mx * item.foodHeal).round());
+    } else {
+      p.hp = mx;
+    }
+    _commit();
+    return null;
+  }
+
+  /// Mangia crudo un materiale trovato nella spedizione (carne o frutto).
+  /// Cura poco, ma permette di continuare a esplorare.
+  String? eatRaw(String materialId) {
+    final p = _p;
+    final run = p.run;
+    if (run == null) return 'In città non ce n\'è bisogno: la Vita è piena.';
+    final m = materialById(materialId);
+    final heal = m == null ? null : rawMaterialHeal(m);
+    if (m == null || heal == null) return 'Non si mangia.';
+    final have = run.bag[materialId] ?? 0;
+    if (have <= 0) return 'Non ne hai nello zaino.';
+    final mx = maxHp(p);
+    if (p.hp >= mx) return 'Sei già in piena salute.';
+    if (have == 1) {
+      run.bag.remove(materialId);
+    } else {
+      run.bag[materialId] = have - 1;
+    }
+    p.hp = min(mx, p.hp + max(1, (mx * heal).round()));
+    p.bump('meals');
     _commit();
     return null;
   }
@@ -317,12 +390,10 @@ class GameController extends Notifier<GameState> {
     });
 
     // Il cibo dura un certo numero di combattimenti.
-    final food = p.food;
-    if (food != null) {
-      p.food = food.fightsLeft > 1
-          ? FoodBuff(name: food.name, stats: food.stats, fightsLeft: food.fightsLeft - 1)
-          : null;
-    }
+    p.foods = [
+      for (final f in p.foods)
+        if (f.fightsLeft > 1) f.withFights(f.fightsLeft - 1),
+    ];
 
     switch (engine.phase) {
       case CombatPhase.victory:
@@ -341,6 +412,8 @@ class GameController extends Notifier<GameState> {
           final id = e.monster!.id;
           p.killCounts[id] = (p.killCounts[id] ?? 0) + 1;
         }
+        p.bump('kills', engine.enemies.length);
+        p.bump('victories');
 
         int? unlocked;
         var bossDown = false;
@@ -388,6 +461,7 @@ class GameController extends Notifier<GameState> {
         }
         p.run = null;
         p.hp = maxHp(p);
+        p.bump('defeats');
         _commit();
         return CombatSummary(outcome: CombatPhase.defeat, lostMaterials: lost);
 
@@ -414,6 +488,13 @@ class GameController extends Notifier<GameState> {
           success: false, message: 'Torna in città per usare le postazioni.');
     }
     final out = attemptCraft(p, station, chosen, _rng);
+    final item = out.item;
+    if (item != null) {
+      if (out.newRecipe) p.bump('discoveries');
+      if (item.rarity == Rarity.epico) p.bump('crafts_epic');
+      if (item.rarity == Rarity.leggendario) p.bump('crafts_legendary');
+      if (item.template.unique) p.bump('crafts_unique');
+    }
     _commit();
     return out;
   }
@@ -513,6 +594,7 @@ class GameController extends Notifier<GameState> {
     if (recipe != null) p.knownRecipes.add(recipe);
     p.completedCommissions.add(c.id);
     p.acceptedCommissions.remove(c.id);
+    p.bump('commissions');
     _commit();
     return null;
   }
@@ -548,6 +630,7 @@ class GameController extends Notifier<GameState> {
     final levels = gainXp(p, xp);
     p.exploration = null;
     p.hp = maxHp(p);
+    p.bump('explorations');
     _commit();
     return (report: report, levels: levels);
   }

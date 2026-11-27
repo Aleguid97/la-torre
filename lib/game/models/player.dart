@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../data/food.dart';
 import '../data/items.dart';
 import 'commission.dart';
 import 'defs.dart';
@@ -55,6 +56,13 @@ class GameItem {
   int get bombDamage => (template.bombDamage * (1 + 0.4 * rarity.index)).round();
 
   Stats get foodBuff => template.foodBuff * (1 + 0.25 * rarity.index);
+
+  /// Cura data dal piatto cotto (frazione della Vita massima).
+  double get foodHeal {
+    final origin = template.foodOrigin;
+    if (kind != ItemKind.cibo || origin == null) return 0;
+    return foodHealPercent(cooked: true, origin: origin, rarity: rarity);
+  }
   int get foodFights => template.foodFights + rarity.index;
 
   int get unitValue => (template.value * rarity.valueMultiplier).round();
@@ -79,6 +87,7 @@ class GameItem {
       case ItemKind.bomba:
         parts.add('$bombDamage danni a tutti');
       case ItemKind.cibo:
+        if (foodHeal > 0) parts.add('Cura ${(foodHeal * 100).round()}%');
         parts.add('${foodBuff.describe()} per $foodFights combattimenti');
     }
     final extra = bonusStats.describe();
@@ -116,20 +125,30 @@ class GameItem {
 // ─── Bonus del cibo ─────────────────────────────────────────────────────────
 
 class FoodBuff {
+  final String templateId;
   final String name;
   final Stats stats;
   final int fightsLeft;
 
   const FoodBuff({
+    required this.templateId,
     required this.name,
     required this.stats,
     required this.fightsLeft,
   });
 
-  Map<String, dynamic> toJson() =>
-      {'name': name, 'stats': stats.toJson(), 'fightsLeft': fightsLeft};
+  FoodBuff withFights(int n) =>
+      FoodBuff(templateId: templateId, name: name, stats: stats, fightsLeft: n);
+
+  Map<String, dynamic> toJson() => {
+        'templateId': templateId,
+        'name': name,
+        'stats': stats.toJson(),
+        'fightsLeft': fightsLeft,
+      };
 
   factory FoodBuff.fromJson(Map<String, dynamic> j) => FoodBuff(
+        templateId: j['templateId'] as String? ?? j['name'] as String,
         name: j['name'] as String,
         stats: Stats.fromJson(j['stats'] as Map<String, dynamic>),
         fightsLeft: j['fightsLeft'] as int,
@@ -214,7 +233,8 @@ class PlayerCharacter {
   Set<int> bossesDefeated;
   Map<String, int> killCounts;
 
-  FoodBuff? food;
+  /// Piatti attivi: piatti diversi si sommano, lo stesso piatto rinnova la durata.
+  List<FoodBuff> foods;
   Exploration? exploration;
   TowerRun? run;
 
@@ -225,6 +245,10 @@ class PlayerCharacter {
 
   int craftAttempts;
   int craftSuccesses;
+
+  /// Contatori per i trofei (uccisioni, piatti mangiati, spedizioni...).
+  Map<String, int> counters;
+  Set<String> achievements;
 
   PlayerCharacter({
     required this.id,
@@ -244,7 +268,7 @@ class PlayerCharacter {
     Map<int, int>? floorWins,
     Set<int>? bossesDefeated,
     Map<String, int>? killCounts,
-    this.food,
+    List<FoodBuff>? foods,
     this.exploration,
     this.run,
     List<Commission>? dailyCommissions,
@@ -253,7 +277,12 @@ class PlayerCharacter {
     Set<String>? completedCommissions,
     this.craftAttempts = 0,
     this.craftSuccesses = 0,
+    Map<String, int>? counters,
+    Set<String>? achievements,
   })  : materials = materials ?? {},
+        foods = foods ?? [],
+        counters = counters ?? {},
+        achievements = achievements ?? {},
         items = items ?? [],
         equipped = equipped ?? {},
         knownRecipes = knownRecipes ?? {},
@@ -283,6 +312,9 @@ class PlayerCharacter {
   bool isEquipped(GameItem item) => equipped.values.contains(item.uid);
 
   int materialCount(String id) => materials[id] ?? 0;
+
+  int counter(String key) => counters[key] ?? 0;
+  void bump(String key, [int by = 1]) => counters[key] = counter(key) + by;
 
   void addMaterial(String id, int qty) {
     if (qty <= 0) return;
@@ -348,7 +380,7 @@ class PlayerCharacter {
         'floorWins': floorWins.map((k, v) => MapEntry('$k', v)),
         'bossesDefeated': bossesDefeated.toList(),
         'killCounts': killCounts,
-        'food': food?.toJson(),
+        'foods': foods.map((f) => f.toJson()).toList(),
         'exploration': exploration?.toJson(),
         'run': run?.toJson(),
         'dailyCommissions': dailyCommissions.map((c) => c.toJson()).toList(),
@@ -357,6 +389,8 @@ class PlayerCharacter {
         'completedCommissions': completedCommissions.toList(),
         'craftAttempts': craftAttempts,
         'craftSuccesses': craftSuccesses,
+        'counters': counters,
+        'achievements': achievements.toList(),
       };
 
   factory PlayerCharacter.fromJson(Map<String, dynamic> j) {
@@ -387,9 +421,12 @@ class PlayerCharacter {
       bossesDefeated:
           (j['bossesDefeated'] as List<dynamic>? ?? []).cast<int>().toSet(),
       killCounts: intMap(j['killCounts']),
-      food: j['food'] == null
-          ? null
-          : FoodBuff.fromJson(j['food'] as Map<String, dynamic>),
+      foods: [
+        for (final f in j['foods'] as List<dynamic>? ?? [])
+          FoodBuff.fromJson(f as Map<String, dynamic>),
+        // Salvataggi della prima versione: un solo piatto attivo.
+        if (j['food'] != null) FoodBuff.fromJson(j['food'] as Map<String, dynamic>),
+      ],
       exploration: j['exploration'] == null
           ? null
           : Exploration.fromJson(j['exploration'] as Map<String, dynamic>),
@@ -406,6 +443,9 @@ class PlayerCharacter {
           .toSet(),
       craftAttempts: j['craftAttempts'] as int? ?? 0,
       craftSuccesses: j['craftSuccesses'] as int? ?? 0,
+      counters: intMap(j['counters']),
+      achievements:
+          (j['achievements'] as List<dynamic>? ?? []).cast<String>().toSet(),
     );
   }
 }

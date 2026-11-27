@@ -191,11 +191,13 @@ class _CraftingScreenState extends ConsumerState<CraftingScreen> {
                     const SizedBox(height: 4),
                     Text(
                       matchKnown
-                          ? 'Ricetta: ${templateById(match.outputId).name} · rarità prevista ${baseRarity(_bench).label}'
+                          ? 'Ricetta: ${templateById(match.outputId).name} · rarità ${match.fixedRarity != null ? '' : 'prevista '}${(match.fixedRarity ?? baseRarity(_bench)).label}'
                           : 'Combinazione sconosciuta.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: matchKnown ? baseRarity(_bench).color : GameColors.textDim,
+                        color: matchKnown
+                            ? (match.fixedRarity ?? baseRarity(_bench)).color
+                            : GameColors.textDim,
                       ),
                     ),
                   ],
@@ -243,7 +245,7 @@ class _CraftingScreenState extends ConsumerState<CraftingScreen> {
                   radius: 10,
                 ),
                 title: Text(templateById(r.outputId).name),
-                subtitle: Text(r.describeRequirement()),
+                subtitle: Text(describeRecipe(r)),
                 trailing: TextButton(
                   child: const Text('Prepara'),
                   onPressed: () {

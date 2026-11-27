@@ -77,7 +77,7 @@ const monsters = <MonsterDef>[
       DropEntry('carne_cinghiale', 0.7, min: 1, max: 2),
       DropEntry('zanna_cinghiale', 0.25),
     ],
-    icon: Icons.cruelty_free,
+    icon: Icons.pets,
     color: Color(0xFF8D6E63),
   ),
 

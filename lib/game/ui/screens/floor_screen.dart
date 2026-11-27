@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio/game_music.dart';
 import '../../data/floors.dart';
+import '../../data/food.dart';
+import '../../data/materials.dart';
 import '../../engine/combat_engine.dart';
 import '../../engine/progression.dart';
 import '../../models/defs.dart';
@@ -138,16 +141,65 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     if (ok == true) await _leave();
   }
 
-  void _drinkPotion() {
+  /// Pozioni, piatti cotti e cibo crudo trovato nello zaino della spedizione.
+  void _openCare() {
     final p = ref.read(gameProvider).active!;
+    final run = p.run!;
     final potions = p.items.where((i) => i.kind == ItemKind.pozione && i.healPercent > 0).toList();
-    if (potions.isEmpty) {
-      showSnack(context, 'Non hai pozioni di cura.');
-      return;
-    }
-    potions.sort((a, b) => a.healPercent.compareTo(b.healPercent));
-    final err = _ctrl.drink(potions.first.uid);
-    showSnack(context, err ?? 'Hai bevuto ${potions.first.name}.');
+    final dishes = p.items.where((i) => i.kind == ItemKind.cibo).toList();
+    final raw = run.bag.entries
+        .where((e) => materialById(e.key) != null && rawMaterialHeal(materialById(e.key)!) != null)
+        .toList();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: GameColors.surface,
+      builder: (ctx) {
+        void act(String? Function() action) {
+          Navigator.pop(ctx);
+          final err = action();
+          if (err != null) showSnack(context, err);
+        }
+
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.75),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              children: [
+                const SectionTitle('Pozioni'),
+                if (potions.isEmpty)
+                  const ListTile(dense: true, title: Text('Nessuna pozione di cura.')),
+                for (final it in potions)
+                  ItemTile(item: it, onTap: () => act(() => _ctrl.drink(it.uid))),
+                const SectionTitle('Piatti cotti'),
+                if (dishes.isEmpty)
+                  const ListTile(
+                      dense: true, title: Text('Nessun piatto. Si preparano in Cucina.')),
+                for (final it in dishes)
+                  ItemTile(item: it, onTap: () => act(() => _ctrl.eat(it.uid))),
+                const SectionTitle('Crudo, dallo zaino'),
+                if (raw.isEmpty)
+                  const ListTile(
+                      dense: true, title: Text('Niente da mangiare: carne e frutti si trovano esplorando.')),
+                for (final e in raw)
+                  MaterialRow(
+                    materialId: e.key,
+                    count: e.value,
+                    trailing: TextButton(
+                      onPressed: () => act(() => _ctrl.eatRaw(e.key)),
+                      child: Text(
+                          'Mangia (+${(rawMaterialHeal(materialById(e.key)!)! * 100).round()}%)'),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -157,6 +209,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     if (p == null || run == null) {
       return const Scaffold(body: Center(child: Text('Non sei nella torre.')));
     }
+    GameMusic.play(MusicTrack.torre);
     final floor = floorByNumber(run.floor)!;
     final mx = maxHp(p);
     final wins = p.floorWins[floor.number] ?? 0;
@@ -250,9 +303,9 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.local_drink),
-                    label: const Text('Bevi pozione'),
-                    onPressed: p.hp >= mx ? null : _drinkPotion,
+                    icon: const Icon(Icons.restaurant),
+                    label: const Text('Cura e cibo'),
+                    onPressed: _openCare,
                   ),
                 ),
                 const SizedBox(width: 10),

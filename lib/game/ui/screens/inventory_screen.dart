@@ -309,11 +309,16 @@ class _ItemsTab extends ConsumerWidget {
                       ),
                   ],
                 ),
-                if (it.kind == ItemKind.cibo && p.food != null)
+                if (it.kind == ItemKind.cibo)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text('Mangiando sostituisci l\'effetto di ${p.food!.name}.',
-                        style: const TextStyle(fontSize: 12, color: GameColors.textDim)),
+                    child: Text(
+                      p.foods.any((f) => f.templateId == it.templateId)
+                          ? 'Questo piatto è già attivo: mangiandolo ne rinnovi la durata.'
+                          : 'Il bonus si somma a quelli degli altri piatti attivi. '
+                              'Nella torre il piatto cura anche il ${(it.foodHeal * 100).round()}% della Vita.',
+                      style: const TextStyle(fontSize: 12, color: GameColors.textDim),
+                    ),
                   ),
               ],
             ),

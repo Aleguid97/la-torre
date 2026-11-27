@@ -1,4 +1,6 @@
 import '../models/defs.dart';
+import '../models/rarity.dart';
+import 'materials.dart';
 
 // Ricette: ogni ricetta chiede tipi di materiale, non materiali precisi.
 // Dentro una stessa postazione due ricette non hanno mai la stessa combinazione.
@@ -165,6 +167,89 @@ const recipes = <RecipeDef>[
     outputId: 'banchetto',
     requirement: {MaterialCategory.carne: 2, MaterialCategory.frutto: 1},
   ),
+
+  // ── Ricette uniche: chiedono materiali precisi, non solo il tipo ──
+  RecipeDef(
+    id: 'r_lama_ardente',
+    station: Station.fucina,
+    outputId: 'lama_ardente',
+    exact: {'brace_eterna': 1, 'bronzo_antico': 2},
+    requirement: {MaterialCategory.legno: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.fuoco],
+    shopPrice: 900,
+  ),
+  RecipeDef(
+    id: 'r_ascia_tuono',
+    station: Station.fucina,
+    outputId: 'ascia_tuono',
+    exact: {'nucleo_bronzo': 1, 'lama_spezzata': 2},
+    requirement: {MaterialCategory.legno: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.fulmine],
+  ),
+  RecipeDef(
+    id: 'r_zanna_sanguinaria',
+    station: Station.fucina,
+    outputId: 'zanna_sanguinaria',
+    exact: {'sangue_denso': 2, 'pepita_argento': 1},
+    requirement: {MaterialCategory.pelle: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.vampiro],
+  ),
+  RecipeDef(
+    id: 'r_arco_nebbia',
+    station: Station.fucina,
+    outputId: 'arco_nebbia',
+    exact: {'ectoplasma': 2, 'spina_folletto': 2},
+    requirement: {MaterialCategory.fibra: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.gelo],
+  ),
+  RecipeDef(
+    id: 'r_bastone_quarzo',
+    station: Station.fucina,
+    outputId: 'bastone_quarzo',
+    exact: {'cuore_quarzo': 1, 'polvere_cristallo': 2},
+    requirement: {MaterialCategory.legno: 2},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.fulmine],
+  ),
+  RecipeDef(
+    id: 'r_corazza_colosso',
+    station: Station.fucina,
+    outputId: 'corazza_colosso',
+    exact: {'bronzo_antico': 3, 'frammento_gargoyle': 1},
+    requirement: {MaterialCategory.pelle: 2},
+    fixedRarity: Rarity.epico,
+  ),
+  RecipeDef(
+    id: 'r_spada_guardiano',
+    station: Station.fucina,
+    outputId: 'spada_guardiano',
+    exact: {'cuore_guardiano': 1, 'nucleo_bronzo': 1, 'bronzo_antico': 2},
+    requirement: {MaterialCategory.legno: 1},
+    fixedRarity: Rarity.leggendario,
+    fixedElements: [Elemento.fuoco, Elemento.fulmine],
+  ),
+  RecipeDef(
+    id: 'r_arco_lunare',
+    station: Station.fucina,
+    outputId: 'arco_lunare',
+    exact: {'cuore_guardiano': 1, 'pepita_argento': 2, 'cuore_quarzo': 1},
+    requirement: {MaterialCategory.fibra: 2},
+    fixedRarity: Rarity.leggendario,
+    fixedElements: [Elemento.gelo, Elemento.fulmine],
+  ),
+  RecipeDef(
+    id: 'r_bastone_fiamma_eterna',
+    station: Station.fucina,
+    outputId: 'bastone_fiamma_eterna',
+    exact: {'cuore_guardiano': 1, 'brace_eterna': 2, 'cuore_quarzo': 1},
+    requirement: {MaterialCategory.legno: 2},
+    fixedRarity: Rarity.leggendario,
+    fixedElements: [Elemento.fuoco, Elemento.vampiro],
+  ),
 ];
 
 final Map<String, RecipeDef> recipesById = {
@@ -175,3 +260,9 @@ RecipeDef recipeById(String id) => recipesById[id]!;
 
 /// Ricette conosciute all'inizio, oltre a quella dell'arma di classe.
 const starterRecipeIds = ['r_pozione_cura', 'r_spiedino'];
+
+/// Descrizione leggibile degli ingredienti: prima i materiali precisi, poi i tipi.
+String describeRecipe(RecipeDef r) => [
+      for (final e in r.exact.entries) '${e.value} ${materialById(e.key)?.name ?? e.key}',
+      for (final e in r.requirement.entries) '${e.value} ${e.key.label}',
+    ].join(' + ');

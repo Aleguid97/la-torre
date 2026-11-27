@@ -367,6 +367,12 @@ class ItemTemplate {
   final Stats foodBuff;
   final int foodFights;
 
+  /// Cibo: di che cosa è fatto (decide quanto cura).
+  final FoodOrigin? foodOrigin;
+
+  /// Oggetto unico: nome, rarità ed elementi fissi, nato da una ricetta precisa.
+  final bool unique;
+
   final int value; // valore base in rame
 
   const ItemTemplate({
@@ -387,14 +393,23 @@ class ItemTemplate {
     this.bombStatus,
     this.foodBuff = Stats.zero,
     this.foodFights = 0,
+    this.foodOrigin,
+    this.unique = false,
   });
 }
 
+/// Una ricetta può chiedere materiali precisi ([exact], per id) e/o
+/// tipi di materiale ([requirement], per categoria) per il resto.
+/// Le ricette con materiali precisi producono oggetti unici con
+/// rarità ed elementi fissi.
 class RecipeDef {
   final String id;
   final Station station;
   final String outputId; // ItemTemplate.id
   final Map<MaterialCategory, int> requirement;
+  final Map<String, int> exact;
+  final Rarity? fixedRarity;
+  final List<Elemento> fixedElements;
 
   /// Prezzo della pergamena al negozio, in rame. Null = non in vendita.
   final int? shopPrice;
@@ -403,15 +418,29 @@ class RecipeDef {
     required this.id,
     required this.station,
     required this.outputId,
-    required this.requirement,
+    this.requirement = const {},
+    this.exact = const {},
+    this.fixedRarity,
+    this.fixedElements = const [],
     this.shopPrice,
   });
 
-  int get totalMaterials => requirement.values.fold(0, (a, b) => a + b);
+  bool get isUnique => exact.isNotEmpty;
 
-  String describeRequirement() => requirement.entries
-      .map((e) => '${e.value} ${e.key.label}')
-      .join(' + ');
+  int get totalMaterials =>
+      requirement.values.fold(0, (a, b) => a + b) +
+      exact.values.fold(0, (a, b) => a + b);
+}
+
+/// Di cosa è fatto un cibo: decide quanto cura.
+enum FoodOrigin { animale, vegetale, misto }
+
+extension FoodOriginInfo on FoodOrigin {
+  String get label => switch (this) {
+        FoodOrigin.animale => 'animale',
+        FoodOrigin.vegetale => 'vegetale',
+        FoodOrigin.misto => 'misto',
+      };
 }
 
 // ─── Abilità ────────────────────────────────────────────────────────────────
