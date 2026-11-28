@@ -1,4 +1,4 @@
-# La Torre (`dnd_prova`)
+# La Torre (`la_torre`)
 
 Gioco di ruolo in pixel art: una torre a piani, combattimento a turni stile Pokémon,
 crafting come cuore del gioco. Flutter 3.44.8 / Dart 3.12.2, Riverpod per lo stato,
