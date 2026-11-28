@@ -1,5 +1,5 @@
 name: dnd_prova
-description: "A new Flutter project."
+description: "La Torre: gioco di ruolo in pixel art. Sali cinquanta piani, combatti a turni, crea tutto il tuo equipaggiamento."
 publish_to: "none"
 
 version: 1.0.0+1
@@ -11,18 +11,14 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
-  file_picker: ^8.1.2
-
+  # Stato del gioco
   flutter_riverpod: ^2.5.1
-  riverpod_annotation: ^2.3.5
 
-  drift: ^2.20.2
-  sqlite3_flutter_libs: ^0.5.24
+  # Salvataggio locale
   path_provider: ^2.1.4
   path: ^1.9.0
 
-  # Musica del gioco
+  # Musica
   audioplayers: ^6.1.0
 
 dev_dependencies:
@@ -31,16 +27,10 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
 
-  build_runner: ^2.4.11
-  riverpod_generator: ^2.4.0
-  custom_lint: ^0.6.4
-  riverpod_lint: ^2.3.10
-  drift_dev: ^2.20.2
-
 flutter:
   uses-material-design: true
 
-  # Grafica e musica della Torre
+  # Grafica e musica
   assets:
     - assets/game/monsters/
     - assets/game/audio/
