@@ -92,6 +92,87 @@ const floors = <FloorDef>[
     color: Color(0xFFC9B48A),
     icon: Icons.account_balance,
   ),
+
+  FloorDef(
+    number: 6,
+    name: 'Pendii Innevati',
+    biome: 'Tundra',
+    description:
+        'Oltre le rovine, una scala di ghiaccio sale fino a pendii bianchi battuti dal vento. '
+        'Un popolo di cacciatori vive in tende di pelliccia e non parla con gli stranieri.',
+    monsterIds: ['lupo_neve', 'yeti', 'slime_ghiaccio', 'spettro_gelo'],
+    gatherables: [
+      DropEntry('legno_abete', 0.5, min: 1, max: 3),
+      DropEntry('bacche_ghiaccio', 0.3, min: 1, max: 2),
+      DropEntry('ferro_freddo', 0.3),
+    ],
+    color: Color(0xFFC0CBDC),
+    icon: Icons.ac_unit,
+  ),
+  FloorDef(
+    number: 7,
+    name: 'Cuore del Vulcano',
+    biome: 'Vulcano',
+    description:
+        'Fiumi di lava, aria che brucia i polmoni, rocce nere come la notte. '
+        'I coboldi del fuoco scavano qui il minerale più prezioso della torre.',
+    monsterIds: ['slime_magma', 'salamandra', 'coboldo_fiamma', 'golem_magma'],
+    gatherables: [
+      DropEntry('carbone', 0.5, min: 1, max: 3),
+      DropEntry('zolfo', 0.45, min: 1, max: 2),
+      DropEntry('ossidiana', 0.25),
+    ],
+    color: Color(0xFFE43B44),
+    icon: Icons.local_fire_department,
+  ),
+  FloorDef(
+    number: 8,
+    name: 'Giungla Velenosa',
+    biome: 'Giungla',
+    description:
+        'Una foresta umida e soffocante, dove ogni fiore può uccidere. '
+        'Una tribù dipinta vive sugli alberi e commercia antidoti a caro prezzo.',
+    monsterIds: ['ragno_velenoso', 'rana_dardo', 'micotide_putrido', 'driade_corrotta'],
+    gatherables: [
+      DropEntry('liana', 0.5, min: 1, max: 3),
+      DropEntry('frutto_esotico', 0.35, min: 1, max: 2),
+      DropEntry('legno_ebano', 0.1),
+    ],
+    color: Color(0xFF3E8948),
+    icon: Icons.forest,
+  ),
+  FloorDef(
+    number: 9,
+    name: 'Cripta degli Antichi',
+    biome: 'Cripta',
+    description:
+        'Corridoi di pietra illuminati da candele che nessuno accende. '
+        'Qui riposano i re che costruirono la torre, ma non riposano in pace.',
+    monsterIds: ['cavaliere_nero', 'spettro_cripta', 'pipistrello_vampiro', 'negromante'],
+    gatherables: [
+      DropEntry('ferro_arrugginito', 0.5, min: 1, max: 2),
+      DropEntry('muschio_tombale', 0.35, min: 1, max: 2),
+      DropEntry('tessuto_funebre', 0.2),
+    ],
+    color: Color(0xFF68386C),
+    icon: Icons.account_balance,
+  ),
+  FloorDef(
+    number: 10,
+    name: 'Cittadella del Cielo',
+    biome: 'Cielo',
+    description:
+        'Mura bianche sospese tra le nuvole, ponti di luce, il rombo continuo del tuono. '
+        'In cima, il Titano della Tempesta aspetta il suo prossimo sfidante.',
+    monsterIds: ['gargoyle_tempesta', 'arpia', 'golem_fulmine'],
+    bossId: 'titano_tempesta',
+    gatherables: [
+      DropEntry('nuvola_solida', 0.45, min: 1, max: 2),
+      DropEntry('erba_vento', 0.4, min: 1, max: 2),
+    ],
+    color: Color(0xFF2CE8F5),
+    icon: Icons.cloud,
+  ),
 ];
 
 FloorDef? floorByNumber(int n) {

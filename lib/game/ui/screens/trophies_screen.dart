@@ -7,6 +7,10 @@ import '../../data/achievements.dart';
 import '../../state/game_controller.dart';
 import '../widgets.dart';
 
+const _lockedTint = {'g': Px.slate, 'y': Px.steel, 'o': Px.night, 'h': Px.night, 'v': Px.steel, 'm': Px.slate,
+  'k': Px.ink, 'p': Px.steel, 'e': Px.slate, 'a': Px.steel, 'r': Px.slate, 't': Px.slate, 's': Px.night,
+  'H': Px.night, 'C': Px.steel, 'b': Px.slate, 'B': Px.night, 'w': Px.mist, 'T': Px.slate, 'l': Px.slate, 'd': Px.slate};
+
 class TrophiesScreen extends ConsumerWidget {
   const TrophiesScreen({super.key});
 
@@ -17,63 +21,64 @@ class TrophiesScreen extends ConsumerWidget {
     final done = achievements.where((a) => p.achievements.contains(a.id)).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sala dei Trofei')),
+      appBar: AppBar(title: const Text('TROFEI')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
         children: [
-          StatBar(
-            value: done,
-            max: achievements.length,
-            color: GameColors.gold,
-            label: 'Trofei sbloccati: $done di ${achievements.length}',
+          Row(
+            children: [
+              PixelIcon('trofei', scale: 4),
+              const SizedBox(width: 12),
+              Expanded(
+                child: PixelBar(
+                  value: done,
+                  max: achievements.length,
+                  color: Px.gold,
+                  segments: achievements.length,
+                  label: 'SBLOCCATI $done DI ${achievements.length}',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           for (final a in achievements)
             Builder(builder: (context) {
               final unlocked = p.achievements.contains(a.id);
               final progress = min(a.progress(p), a.target);
-              return Opacity(
-                opacity: unlocked ? 1 : 0.6,
-                child: Card(
-                  color: unlocked ? GameColors.surfaceHigh : null,
-                  child: ListTile(
-                    leading: GameArt(
-                      asset: 'assets/game/trophies/${a.id}.png',
-                      fallbackIcon: unlocked ? a.icon : Icons.lock_outline,
-                      color: unlocked ? GameColors.gold : GameColors.textDim,
-                      size: 44,
-                      radius: 22,
+              return PixelPanel(
+                margin: const EdgeInsets.symmetric(vertical: 3),
+                padding: const EdgeInsets.all(4),
+                fill: unlocked ? Px.slate : Px.night,
+                border: unlocked ? Px.gold : Px.steel,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: Px.ink, border: Border.all(color: unlocked ? Px.gold : Px.slate, width: 3)),
+                      child: PixelIcon(iconForAchievement(a.id), scale: 2.5, tint: unlocked ? null : _lockedTint),
                     ),
-                    title: Text(a.name,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: unlocked ? GameColors.gold : GameColors.text)),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(a.description),
-                        if (!unlocked && a.target > 1) ...[
-                          const SizedBox(height: 6),
-                          StatBar(
-                            value: progress,
-                            max: a.target,
-                            color: GameColors.xp,
-                            height: 5,
-                          ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(a.name.toUpperCase(), style: Px.title(7, color: unlocked ? Px.gold : Px.white)),
+                          const SizedBox(height: 2),
+                          Text(a.description, style: Px.body(17, color: Px.silver)),
+                          if (!unlocked && a.target > 1) ...[
+                            const SizedBox(height: 4),
+                            PixelBar(value: progress, max: a.target, color: Px.blue, segments: 10, height: 5),
+                          ],
+                          if (a.rewardCoins > 0)
+                            Text('Premio: ${formatCoins(a.rewardCoins)}', style: Px.body(16, color: Px.mist)),
                         ],
-                        if (a.rewardCoins > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text('Ricompensa: ${formatCoins(a.rewardCoins)}',
-                                style: const TextStyle(fontSize: 12, color: GameColors.textDim)),
-                          ),
-                      ],
+                      ),
                     ),
-                    trailing: unlocked
-                        ? const Icon(Icons.check_circle, color: GameColors.gold)
-                        : Text('$progress/${a.target}',
-                            style: const TextStyle(fontSize: 12, color: GameColors.textDim)),
-                  ),
+                    const SizedBox(width: 6),
+                    unlocked ? PixelIcon('spunta', scale: 2) : Text('$progress/${a.target}', style: Px.body(17, color: Px.mist)),
+                  ],
                 ),
               );
             }),

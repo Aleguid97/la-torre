@@ -111,6 +111,9 @@ class CombatEngine {
   final Map<String, int> usedItems = {};
 
   CombatPhase phase = CombatPhase.playerTurn;
+
+  /// Modalità Dio: la Vita dell'eroe non scende sotto 1.
+  bool get immortal => player.godMode;
   CombatRewards? rewards;
   int round = 0;
 
@@ -286,6 +289,16 @@ class CombatEngine {
   int remainingQuantity(GameItem item) =>
       item.quantity - (usedItems[item.uid] ?? 0);
 
+  /// Modalità Dio: tutti i nemici cadono e lo scontro finisce con la vittoria.
+  void godWin() {
+    if (phase != CombatPhase.playerTurn) return;
+    for (final e in enemies) {
+      e.hp = 0;
+    }
+    _log('Un fulmine divino spazza via i nemici!', LogKind.info);
+    _checkEnd();
+  }
+
   void flee() {
     if (phase != CombatPhase.playerTurn || !canFlee) return;
     final alive = aliveEnemies;
@@ -399,6 +412,7 @@ class CombatEngine {
         phase == CombatPhase.defeat) {
       return true;
     }
+    if (immortal && hero.hp <= 0) hero.hp = 1;
     if (!hero.alive) {
       phase = CombatPhase.defeat;
       _log('${hero.name} cade a terra...', LogKind.enemyHit);

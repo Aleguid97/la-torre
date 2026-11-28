@@ -15,68 +15,73 @@ class ProfilesScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.zero,
           children: [
-            const SizedBox(height: 24),
-            const Center(
-              child: GameArt(
-                asset: 'assets/game/ui/logo.png',
-                fallbackIcon: Icons.castle,
-                color: GameColors.gold,
-                size: 110,
-                radius: 24,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Center(
-              child: Text(
-                'LA TORRE',
-                style: TextStyle(
-                  fontSize: 32,
-                  letterSpacing: 6,
-                  fontWeight: FontWeight.w800,
-                  color: GameColors.gold,
+            PixelScene(
+              biome: 'citta',
+              height: 220,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PixelIcon('torre', scale: 6),
+                    const SizedBox(height: 10),
+                    Text('LA TORRE', style: Px.title(24, color: Px.gold, shadow: true)),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            const Center(
-              child: Text(
-                'Cinquanta piani. Ognuno un mondo.',
-                style: TextStyle(color: GameColors.textDim),
-              ),
-            ),
-            const SizedBox(height: 28),
-            if (saves.isNotEmpty) const SectionTitle('I tuoi personaggi'),
-            for (final s in saves)
-              Card(
-                child: ListTile(
-                  leading: GameArt(
-                    asset: 'assets/game/classes/${s.classId}.png',
-                    fallbackIcon: classById(s.classId).icon,
-                    color: classById(s.classId).color,
-                    size: 48,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Cinquanta piani. Ognuno un mondo.',
+                    textAlign: TextAlign.center,
+                    style: Px.body(22, color: Px.mist),
                   ),
-                  title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(
-                    '${raceById(s.raceId).name} ${classById(s.classId).name} · '
-                    'Livello ${s.level} · Piano ${s.highestFloorUnlocked}',
+                  if (saves.isNotEmpty) const PixelHeading('I tuoi eroi'),
+                  for (final s in saves)
+                    PixelPanel(
+                      onTap: () => ref.read(gameProvider.notifier).selectCharacter(s.id),
+                      child: Row(
+                        children: [
+                          HeroPortrait(classId: s.classId, raceId: s.raceId, size: 60),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(s.name.toUpperCase(), style: Px.title(10, color: Px.white)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${raceById(s.raceId).name} ${classById(s.classId).name} · Liv ${s.level}',
+                                  style: Px.body(19, color: Px.silver),
+                                ),
+                                Text('Piano ${s.highestFloorUnlocked}', style: Px.body(17, color: Px.mist)),
+                              ],
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => _confirmDelete(context, ref, s.id, s.name),
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: PixelIcon('croce', scale: 2),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 18),
+                  PixelButton(
+                    'Nuovo eroe',
+                    icon: 'piu',
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CreateCharacterScreen()),
+                    ),
                   ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Elimina',
-                    onPressed: () => _confirmDelete(context, ref, s.id, s.name),
-                  ),
-                  onTap: () => ref.read(gameProvider.notifier).selectCharacter(s.id),
-                ),
-              ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: const Icon(Icons.add),
-              label: const Text('Nuovo personaggio'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CreateCharacterScreen()),
+                ],
               ),
             ),
           ],
@@ -85,18 +90,15 @@ class ProfilesScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, String id, String name) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Eliminare $name?'),
-        content: const Text('Il salvataggio verrà cancellato per sempre.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annulla')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Elimina')),
-        ],
-      ),
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, String id, String name) async {
+    final ok = await showPixelDialog<bool>(
+      context,
+      title: 'Eliminare $name?',
+      body: const Text('Il salvataggio verrà cancellato per sempre.'),
+      actions: [
+        PixelButton('Annulla', style: PixelButtonStyle.secondary, onPressed: () => Navigator.pop(context, false)),
+        PixelButton('Elimina', style: PixelButtonStyle.danger, onPressed: () => Navigator.pop(context, true)),
+      ],
     );
     if (ok == true) ref.read(gameProvider.notifier).deleteCharacter(id);
   }

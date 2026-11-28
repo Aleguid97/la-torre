@@ -46,47 +46,36 @@ class _ExplorationScreenState extends ConsumerState<ExplorationScreen> {
     final res = ref.read(gameProvider.notifier).collectExploration();
     if (res == null || !mounted) return;
     final r = res.report;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(r.aborted ? 'Ritorno anticipato' : 'Spedizione conclusa'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(r.aborted
-                  ? 'Il piano era troppo pericoloso: il personaggio si è ritirato '
-                      'dopo ${r.encounters} scontri, perdendo metà del bottino.'
-                  : 'Scontri vinti: ${r.victories} su ${r.encounters}.'),
-              const SizedBox(height: 8),
-              Row(children: [Text('+${r.xp} XP   '), CoinsText(r.coins)]),
-              if (res.levels > 0)
-                Text('Sali di livello! (+${res.levels})',
-                    style: const TextStyle(color: GameColors.xp, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              MaterialsSummary(r.materials, emptyText: 'Nessun materiale.'),
-            ],
-          ),
-        ),
-        actions: [
-          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+    await showPixelDialog<void>(
+      context,
+      title: r.aborted ? 'Ritorno anticipato' : 'Spedizione conclusa',
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(r.aborted
+              ? 'Il piano era troppo pericoloso: il tuo eroe si è ritirato '
+                  'dopo ${r.encounters} scontri, perdendo metà del bottino.'
+              : 'Scontri vinti: ${r.victories} su ${r.encounters}.'),
+          const SizedBox(height: 8),
+          Row(children: [Text('+${r.xp} ESP   ', style: Px.body(20, color: Px.blue)), CoinsText(r.coins)]),
+          if (res.levels > 0) Text('LIVELLO SU! (+${res.levels})', style: Px.title(8, color: Px.yellow)),
+          const SizedBox(height: 10),
+          MaterialsSummary(r.materials, emptyText: 'Nessun materiale.'),
         ],
       ),
+      actions: [PixelButton('OK', onPressed: () => Navigator.pop(context))],
     );
   }
 
   Future<void> _cancel() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Richiamare il personaggio?'),
-        content: const Text('Tornerà subito, ma senza bottino né esperienza.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Richiama')),
-        ],
-      ),
+    final ok = await showPixelDialog<bool>(
+      context,
+      title: 'Richiamare l\'eroe?',
+      body: const Text('Tornerà subito, ma senza bottino né esperienza.'),
+      actions: [
+        PixelButton('No', style: PixelButtonStyle.secondary, onPressed: () => Navigator.pop(context, false)),
+        PixelButton('Richiama', style: PixelButtonStyle.danger, onPressed: () => Navigator.pop(context, true)),
+      ],
     );
     if (ok == true) ref.read(gameProvider.notifier).cancelExploration();
   }
@@ -104,45 +93,53 @@ class _ExplorationScreenState extends ConsumerState<ExplorationScreen> {
       final left = e.remaining(now).inSeconds;
       final floor = floorByNumber(e.floor);
       return Scaffold(
-        appBar: AppBar(title: const Text('Spedizioni')),
+        appBar: AppBar(title: const Text('SPEDIZIONE')),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.zero,
           children: [
-            if (floor != null)
-              GameArt(
-                asset: 'assets/game/floors/floor_${floor.number}.png',
-                fallbackIcon: floor.icon,
-                color: floor.color,
-                size: MediaQuery.of(context).size.width - 32,
-                radius: 18,
+            PixelScene(
+              biome: sceneForBiome(floor?.biome ?? 'prateria'),
+              height: 170,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Opacity(
+                    opacity: done ? 1 : 0.5,
+                    child: PixelIcon.grid(heroSprite(p.classId, p.raceId), scale: 4),
+                  ),
+                ),
               ),
-            const SizedBox(height: 14),
-            Text(
-              'Piano ${e.floor}${floor != null ? ' · ${floor.name}' : ''}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            Text('Durata: ${formatMinutes(e.minutes)}',
-                style: const TextStyle(color: GameColors.textDim)),
-            const SizedBox(height: 14),
-            StatBar(
-              value: total - left,
-              max: total,
-              color: GameColors.gold,
-              label: done ? 'Tornato!' : 'Ritorno tra ${_fmt(e.remaining(now))}',
-            ),
-            const SizedBox(height: 20),
-            if (done)
-              FilledButton.icon(
-                icon: const Icon(Icons.inventory_2),
-                label: const Text('Raccogli il bottino'),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                onPressed: _collect,
-              )
-            else
-              OutlinedButton(
-                onPressed: _cancel,
-                child: const Text('Richiama subito (perdi tutto)'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('PIANO ${e.floor}${floor != null ? ' · ${floor.name.toUpperCase()}' : ''}',
+                      style: Px.title(9, color: Px.gold, shadow: true)),
+                  const SizedBox(height: 4),
+                  Text('Durata: ${formatMinutes(e.minutes)}', style: Px.body(19, color: Px.mist)),
+                  PixelPanel(
+                    child: Column(
+                      children: [
+                        PixelIcon(done ? 'spunta' : 'clessidra', scale: 4),
+                        const SizedBox(height: 8),
+                        Text(done ? 'TORNATO!' : _fmt(e.remaining(now)),
+                            style: Px.title(14, color: done ? Px.green : Px.white)),
+                        const SizedBox(height: 10),
+                        PixelBar(value: total - left, max: total, color: Px.gold, segments: 16),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (done)
+                    PixelButton('Raccogli il bottino', icon: 'zaino', onPressed: _collect)
+                  else
+                    PixelButton('Richiama subito', style: PixelButtonStyle.danger, onPressed: _cancel),
+                ],
               ),
+            ),
           ],
         ),
       );
@@ -153,64 +150,82 @@ class _ExplorationScreenState extends ConsumerState<ExplorationScreen> {
     final chance = explorationWinChance(p, selected);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Spedizioni')),
+      appBar: AppBar(title: const Text('SPEDIZIONI')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
         children: [
-          const Text(
-            'Il personaggio esplora da solo, anche ad app chiusa. Più a lungo resta, '
-            'più porta indietro. Se il piano è sopra il tuo livello, rischia di ritirarsi '
-            'e perdere metà del bottino. Mentre è via non puoi combattere né craftare.',
-            style: TextStyle(color: GameColors.textDim),
+          Row(
+            children: [
+              PixelIcon('spedizioni', scale: 4),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'L\'eroe esplora da solo, anche ad app chiusa. Più resta, più porta indietro. '
+                  'Sopra il tuo livello rischia di ritirarsi e perdere metà del bottino.',
+                  style: Px.body(18, color: Px.mist),
+                ),
+              ),
+            ],
           ),
-          if (p.inTower) ...[
-            const SizedBox(height: 12),
-            const Text('Sei nella torre: torna in città per partire.',
-                style: TextStyle(color: GameColors.gold)),
-          ],
-          const SectionTitle('Piano'),
+          if (p.inTower)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('Sei nella torre: torna in città per partire.', style: Px.body(19, color: Px.gold)),
+            ),
+          const PixelHeading('Piano'),
           for (final f in available)
-            Card(
-              color: f.number == selected ? GameColors.surfaceHigh : null,
-              child: ListTile(
-                leading: Icon(f.icon, color: f.color),
-                title: Text('Piano ${f.number} · ${f.name}'),
-                subtitle: Text('Livello consigliato ${f.recommendedLevel} · '
-                    'rischio ${riskLabel(explorationWinChance(p, f.number))}'),
-                trailing: f.number == selected
-                    ? const Icon(Icons.check_circle, color: GameColors.gold)
-                    : null,
-                onTap: () => setState(() => _floor = f.number),
+            PixelPanel(
+              margin: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.all(4),
+              fill: f.number == selected ? Px.slate : Px.night,
+              border: f.number == selected ? Px.gold : Px.steel,
+              onTap: () => setState(() => _floor = f.number),
+              child: Row(
+                children: [
+                  PixelIcon(iconForBiome(f.biome), scale: 2.5),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${f.number} · ${f.name.toUpperCase()}', style: Px.title(7, color: Px.white)),
+                        Text('Livello ${f.recommendedLevel} · rischio ${riskLabel(explorationWinChance(p, f.number))}',
+                            style: Px.body(17, color: Px.mist)),
+                      ],
+                    ),
+                  ),
+                  if (f.number == selected) PixelIcon('spunta', scale: 2),
+                ],
               ),
             ),
-          const SectionTitle('Durata'),
+          const PixelHeading('Durata'),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               for (final m in explorationDurations)
-                ChoiceChip(
-                  label: Text(formatMinutes(m)),
-                  selected: m == _minutes,
-                  onSelected: (_) => setState(() => _minutes = m),
+                SizedBox(
+                  width: 104,
+                  child: PixelButton(
+                    formatMinutes(m),
+                    height: 38,
+                    style: m == _minutes ? PixelButtonStyle.gold : PixelButtonStyle.secondary,
+                    onPressed: () => setState(() => _minutes = m),
+                  ),
                 ),
             ],
           ),
+          const SizedBox(height: 12),
+          Text('Circa ${(_minutes ~/ 6).clamp(1, 999)} scontri · rischio ${riskLabel(chance)}',
+              style: Px.body(19)),
           const SizedBox(height: 14),
-          Text(
-            'Circa ${(_minutes ~/ 6).clamp(1, 999)} scontri · rischio ${riskLabel(chance)}',
-            style: const TextStyle(fontSize: 13),
-          ),
-          const SizedBox(height: 18),
-          FilledButton.icon(
-            icon: const Icon(Icons.explore),
-            label: const Text('Parti'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          PixelButton(
+            'Parti',
+            icon: 'spedizioni',
             onPressed: p.inTower
                 ? null
                 : () {
-                    final err =
-                        ref.read(gameProvider.notifier).startExploration(selected, _minutes);
+                    final err = ref.read(gameProvider.notifier).startExploration(selected, _minutes);
                     if (err != null) showSnack(context, err);
                   },
           ),

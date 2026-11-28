@@ -7,8 +7,7 @@ extension _RoundTrackerSection on _CombatScreenState {
     final characterId = d.characterId;
     final theme = Theme.of(context);
     final timers = <String, int?>{
-      if (_concentrationSpell != null)
-        _concentrationSpell!: _concentrationRoundsLeft,
+      ?_concentrationSpell: _concentrationRoundsLeft,
       if (_isRaging) 'Rage': _rageRoundsLeft,
       if (_starryConstellation != null) 'Starry Form': _starryRoundsLeft,
       if (_wrathOfTheSeaActive) 'Wrath of the Sea': _wrathRoundsLeft,

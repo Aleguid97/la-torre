@@ -635,6 +635,71 @@ class GameController extends Notifier<GameState> {
     return (report: report, levels: levels);
   }
 
+  // ─── Modalità Dio ───────────────────────────────────────────────────────
+
+  void godToggle(bool on) {
+    _p.godMode = on;
+    _commit();
+  }
+
+  void godAddAllMaterials(int qty) {
+    final p = _p;
+    for (final m in materials) {
+      p.addMaterial(m.id, qty);
+    }
+    _commit();
+  }
+
+  void godAddMaterial(String id, int qty) {
+    _p.addMaterial(id, qty);
+    _commit();
+  }
+
+  void godAddCoins(int copper) {
+    _p.coins += copper;
+    _commit();
+  }
+
+  void godSetLevel(int level) {
+    final p = _p;
+    p.level = level.clamp(1, maxLevel);
+    p.xp = 0;
+    p.hp = maxHp(p);
+    _commit();
+  }
+
+  void godUnlockFloors() {
+    final p = _p;
+    p.highestFloorUnlocked = floors.length;
+    for (final f in floors) {
+      p.floorWins[f.number] = max(p.floorWins[f.number] ?? 0, f.winsToAdvance);
+    }
+    _commit();
+  }
+
+  void godLearnAllRecipes() {
+    _p.knownRecipes.addAll(recipes.map((r) => r.id));
+    _commit();
+  }
+
+  void godHeal() {
+    final p = _p;
+    p.hp = maxHp(p);
+    _commit();
+  }
+
+  void godFinishExploration() {
+    final p = _p;
+    final e = p.exploration;
+    if (e == null) return;
+    p.exploration = Exploration(
+      floor: e.floor,
+      startedAt: DateTime.now().subtract(Duration(minutes: e.minutes + 1)),
+      minutes: e.minutes,
+    );
+    _commit();
+  }
+
   void rename(String name) {
     final p = _p;
     if (name.trim().isEmpty) return;

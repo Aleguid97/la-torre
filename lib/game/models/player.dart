@@ -246,6 +246,9 @@ class PlayerCharacter {
   int craftAttempts;
   int craftSuccesses;
 
+  /// Modalità Dio: l'eroe non può morire e può vincere subito gli scontri.
+  bool godMode;
+
   /// Contatori per i trofei (uccisioni, piatti mangiati, spedizioni...).
   Map<String, int> counters;
   Set<String> achievements;
@@ -277,6 +280,7 @@ class PlayerCharacter {
     Set<String>? completedCommissions,
     this.craftAttempts = 0,
     this.craftSuccesses = 0,
+    this.godMode = false,
     Map<String, int>? counters,
     Set<String>? achievements,
   })  : materials = materials ?? {},
@@ -389,6 +393,7 @@ class PlayerCharacter {
         'completedCommissions': completedCommissions.toList(),
         'craftAttempts': craftAttempts,
         'craftSuccesses': craftSuccesses,
+        'godMode': godMode,
         'counters': counters,
         'achievements': achievements.toList(),
       };
@@ -443,6 +448,7 @@ class PlayerCharacter {
           .toSet(),
       craftAttempts: j['craftAttempts'] as int? ?? 0,
       craftSuccesses: j['craftSuccesses'] as int? ?? 0,
+      godMode: j['godMode'] as bool? ?? false,
       counters: intMap(j['counters']),
       achievements:
           (j['achievements'] as List<dynamic>? ?? []).cast<String>().toSet(),

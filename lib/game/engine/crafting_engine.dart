@@ -140,10 +140,7 @@ CraftOutcome attemptCraft(
   p.craftAttempts++;
 
   if (recipe == null) {
-    return const CraftOutcome(
-      success: false,
-      message: 'Non succede niente di buono. I materiali sono andati perduti.',
-    );
+    return CraftOutcome(success: false, message: _failMessage(station, clean));
   }
 
   final template = itemTemplateFor(recipe);
@@ -192,6 +189,34 @@ CraftOutcome attemptCraft(
         ? 'Hai scoperto una nuova ricetta: ${template.name}!'
         : 'Hai creato: ${template.name}.',
   );
+}
+
+/// Messaggio di un tentativo fallito. Se i materiali erano vicini a una
+/// ricetta unica, il fallimento lascia intendere che si era sulla buona strada.
+String _failMessage(Station station, Map<String, int> chosen) {
+  const lost = ' I materiali sono andati perduti.';
+  final uniques = recipes.where((r) => r.station == station && r.isUnique);
+  // Tutti i materiali preziosi giusti, ma il resto no.
+  for (final r in uniques) {
+    if (r.exact.entries.every((e) => (chosen[e.key] ?? 0) >= e.value)) {
+      return 'I materiali preziosi vibrano all\'unisono: erano quelli giusti. '
+          'È il resto a non tornare.$lost';
+    }
+  }
+  // La stessa forma di una ricetta unica, ma con un materiale sbagliato.
+  final counts = categoryCounts(chosen);
+  for (final r in uniques) {
+    final shape = <MaterialCategory, int>{...r.requirement};
+    r.exact.forEach((id, q) {
+      final c = materialById(id)?.category;
+      if (c != null) shape[c] = (shape[c] ?? 0) + q;
+    });
+    if (_sameRequirement(shape, counts)) {
+      return 'Per un attimo il metallo si piega come dovrebbe, poi si spezza: '
+          'la forma era giusta, ma qualcosa non era all\'altezza.$lost';
+    }
+  }
+  return 'Non succede niente di buono.$lost';
 }
 
 ItemTemplate itemTemplateFor(RecipeDef r) => templateById(r.outputId);

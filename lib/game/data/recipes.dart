@@ -250,6 +250,52 @@ const recipes = <RecipeDef>[
     fixedRarity: Rarity.leggendario,
     fixedElements: [Elemento.fuoco, Elemento.vampiro],
   ),
+
+  RecipeDef(
+    id: 'r_lama_gelo',
+    station: Station.fucina,
+    outputId: 'lama_gelo',
+    exact: {'cuore_ghiaccio': 1, 'ferro_freddo': 2},
+    requirement: {MaterialCategory.legno: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.gelo],
+  ),
+  RecipeDef(
+    id: 'r_bacchetta_anime',
+    station: Station.fucina,
+    outputId: 'bacchetta_anime',
+    exact: {'polvere_anima': 2, 'osso_maledetto': 1},
+    requirement: {MaterialCategory.legno: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.vampiro],
+  ),
+  RecipeDef(
+    id: 'r_arco_salamandra',
+    station: Station.fucina,
+    outputId: 'arco_salamandra',
+    exact: {'scaglia_salamandra': 2, 'legno_ebano': 1},
+    requirement: {MaterialCategory.fibra: 1},
+    fixedRarity: Rarity.epico,
+    fixedElements: [Elemento.fuoco],
+  ),
+  RecipeDef(
+    id: 'r_martello_titano',
+    station: Station.fucina,
+    outputId: 'martello_titano',
+    exact: {'cuore_titano': 1, 'lega_celeste': 2},
+    requirement: {MaterialCategory.legno: 1},
+    fixedRarity: Rarity.leggendario,
+    fixedElements: [Elemento.fulmine, Elemento.gelo],
+  ),
+  RecipeDef(
+    id: 'r_pugnale_ombra',
+    station: Station.fucina,
+    outputId: 'pugnale_ombra',
+    exact: {'acciaio_nero': 2, 'seta_velenosa': 1, 'polvere_anima': 1},
+    requirement: {MaterialCategory.pelle: 1},
+    fixedRarity: Rarity.leggendario,
+    fixedElements: [Elemento.veleno, Elemento.vampiro],
+  ),
 ];
 
 final Map<String, RecipeDef> recipesById = {

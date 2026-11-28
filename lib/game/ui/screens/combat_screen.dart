@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../audio/game_music.dart';
-import '../../data/races_classes.dart';
+import '../../data/floors.dart';
 import '../../engine/combat_engine.dart';
 import '../../engine/progression.dart';
 import '../../models/defs.dart';
@@ -29,11 +29,7 @@ class _CombatScreenState extends ConsumerState<CombatScreen> {
     GameMusic.play(MusicTrack.combattimento);
     _fixTarget();
     // Uno scontro può finire prima ancora di iniziare (es. nemici più veloci).
-    if (e.isOver) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(_finish);
-      });
-    }
+    if (e.isOver) _finishLater();
   }
 
   @override
@@ -50,8 +46,11 @@ class _CombatScreenState extends ConsumerState<CombatScreen> {
     }
   }
 
-  void _finish() {
-    _summary ??= ref.read(gameProvider.notifier).finishCombat(e);
+  void _finishLater() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _summary ??= ref.read(gameProvider.notifier).finishCombat(e));
+    });
   }
 
   void _act(void Function() action) {
@@ -59,185 +58,226 @@ class _CombatScreenState extends ConsumerState<CombatScreen> {
     setState(() {
       action();
       _fixTarget();
-      if (e.isOver) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(_finish);
-      });
-    }
     });
+    if (e.isOver) _finishLater();
   }
 
   void _openAbilities() {
     final abilities = unlockedAbilities(e.player);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: GameColors.surface,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            for (final a in abilities)
-              ListTile(
-                enabled: e.canUse(a),
-                leading: Icon(
-                  a.aoe
-                      ? Icons.blur_on
-                      : a.dealsDamage
-                          ? Icons.flash_on
-                          : Icons.auto_awesome,
-                  color: e.canUse(a) ? GameColors.gold : GameColors.textDim,
-                ),
-                title: Text(a.name),
-                subtitle: Text(a.description),
-                trailing: e.cooldownOf(a) > 0
-                    ? Text('${e.cooldownOf(a)} turni',
-                        style: const TextStyle(color: GameColors.textDim))
-                    : Text('ricarica ${a.cooldown}',
-                        style: const TextStyle(fontSize: 12, color: GameColors.textDim)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _act(() => e.useAbility(a, a.needsTarget ? _target : null));
-                },
+    showPixelSheet(
+      context,
+      title: 'Abilità',
+      children: [
+        if (abilities.isEmpty) Text('Nessuna abilità sbloccata.', style: Px.body(19)),
+        for (final a in abilities)
+          Opacity(
+            opacity: e.canUse(a) ? 1 : 0.45,
+            child: PixelPanel(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.all(6),
+              onTap: e.canUse(a)
+                  ? () {
+                      Navigator.pop(context);
+                      _act(() => e.useAbility(a, a.needsTarget ? _target : null));
+                    }
+                  : null,
+              child: Row(
+                children: [
+                  PixelIcon(
+                    a.healPercent > 0
+                        ? 'cuore'
+                        : a.aoe
+                            ? 'fulmine'
+                            : a.dealsDamage
+                                ? 'spada'
+                                : 'scintilla',
+                    scale: 2.5,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(a.name.toUpperCase(), style: Px.title(7, color: Px.white)),
+                        const SizedBox(height: 2),
+                        Text(a.description, style: Px.body(17, color: Px.silver)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    e.cooldownOf(a) > 0 ? '${e.cooldownOf(a)}T' : 'PRONTA',
+                    style: Px.title(6, color: e.cooldownOf(a) > 0 ? Px.salmon : Px.green),
+                  ),
+                ],
               ),
-            if (abilities.isEmpty)
-              const ListTile(title: Text('Nessuna abilità sbloccata.')),
-          ],
-        ),
-      ),
+            ),
+          ),
+      ],
     );
   }
 
   void _openItems() {
-    final usable = e.player.items
-        .where((i) => i.kind.usableInCombat && e.remainingQuantity(i) > 0)
-        .toList();
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: GameColors.surface,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            for (final it in usable)
-              ItemTile(
-                item: it.copyWith(quantity: e.remainingQuantity(it)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _act(() => e.useItem(it, targetIndex: _target));
-                },
-              ),
-            if (usable.isEmpty)
-              const ListTile(title: Text('Nessun oggetto utilizzabile.')),
-          ],
-        ),
-      ),
+    final usable =
+        e.player.items.where((i) => i.kind.usableInCombat && e.remainingQuantity(i) > 0).toList();
+    showPixelSheet(
+      context,
+      title: 'Oggetti',
+      children: [
+        if (usable.isEmpty) Text('Nessun oggetto utilizzabile.', style: Px.body(19)),
+        for (final it in usable)
+          ItemTile(
+            item: it.copyWith(quantity: e.remainingQuantity(it)),
+            onTap: () {
+              Navigator.pop(context);
+              _act(() => e.useItem(it, targetIndex: _target));
+            },
+          ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cls = classById(e.player.classId);
+    final p = e.player;
+    final biome = sceneForBiome(floorByNumber(p.run?.floor ?? 1)?.biome ?? 'prateria');
+    final single = e.enemies.length == 1;
+
     return PopScope(
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(e.isBoss ? 'Scontro col boss' : 'Combattimento · round ${e.round}'),
+          title: Text(e.isBoss ? 'BOSS' : 'ROUND ${e.round}'),
         ),
         body: SafeArea(
           child: Column(
             children: [
-              // Nemici
+              // Arena
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < e.enemies.length; i++)
-                      Expanded(
-                        child: _EnemyCard(
-                          c: e.enemies[i],
-                          selected: i == _target && e.enemies[i].alive,
-                          onTap: e.enemies[i].alive
-                              ? () => setState(() => _target = i)
-                              : null,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: PixelPanel(
+                  margin: EdgeInsets.zero,
+                  padding: EdgeInsets.zero,
+                  child: PixelScene(
+                    biome: biome,
+                    height: single ? 250 : 220,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            for (var i = 0; i < e.enemies.length; i++)
+                              Expanded(
+                                child: _EnemyCard(
+                                  c: e.enemies[i],
+                                  selected: i == _target && e.enemies[i].alive && !single,
+                                  spriteSize: single ? 144 : 96,
+                                  onTap: e.enemies[i].alive ? () => setState(() => _target = i) : null,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
               // Registro
               Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListView.builder(
-                    reverse: true,
-                    padding: const EdgeInsets.all(10),
-                    itemCount: e.log.length,
-                    itemBuilder: (_, i) {
-                      final line = e.log[e.log.length - 1 - i];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          line.text,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: _logColor(line.kind),
-                            fontWeight: i == 0 ? FontWeight.w600 : FontWeight.normal,
-                          ),
-                        ),
-                      );
-                    },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: PixelPanel(
+                    fill: Px.ink,
+                    padding: const EdgeInsets.all(4),
+                    child: ListView.builder(
+                      reverse: true,
+                      itemCount: e.log.length,
+                      itemBuilder: (_, i) {
+                        final line = e.log[e.log.length - 1 - i];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 1),
+                          child: Text('> ${line.text}',
+                              style: Px.body(18, color: i == 0 ? _logColor(line.kind) : Color.lerp(_logColor(line.kind), Px.ink, 0.25)!)),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
               // Eroe
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-                child: Row(
-                  children: [
-                    GameArt(
-                      asset: 'assets/game/classes/${cls.id}.png',
-                      fallbackIcon: cls.icon,
-                      color: cls.color,
-                      size: 48,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          StatBar(
-                            value: e.hero.hp,
-                            max: e.hero.maxHp,
-                            color: GameColors.hp,
-                            label: '${e.hero.name} · Vita ${e.hero.hp} / ${e.hero.maxHp}',
-                          ),
-                          const SizedBox(height: 4),
-                          _StatusRow(e.hero.statuses),
-                        ],
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: PixelPanel(
+                  margin: const EdgeInsets.only(bottom: 4),
+                  padding: const EdgeInsets.all(4),
+                  child: Row(
+                    children: [
+                      HeroPortrait(classId: p.classId, raceId: p.raceId, size: 50),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            PixelBar(
+                              value: e.hero.hp,
+                              max: e.hero.maxHp,
+                              color: Px.red,
+                              segments: 14,
+                              label: '${e.hero.name.toUpperCase()} · VITA ${e.hero.hp}/${e.hero.maxHp}',
+                            ),
+                            const SizedBox(height: 3),
+                            _StatusRow(e.hero.statuses),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               if (_summary != null)
-                _ResultPanel(
-                  summary: _summary!,
-                  onContinue: () => Navigator.of(context).pop(_summary),
-                )
+                _ResultPanel(summary: _summary!, onContinue: () => Navigator.of(context).pop(_summary))
               else
-                _ActionBar(
-                  canFlee: e.canFlee,
-                  onAttack: () => _act(() => e.attack(_target)),
-                  onAbility: _openAbilities,
-                  onItem: _openItems,
-                  onFlee: () => _act(e.flee),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
+                  child: Column(
+                    children: [
+                      if (p.godMode && !e.isOver) ...[
+                        PixelButton('Vinci subito',
+                            icon: 'stella', style: PixelButtonStyle.gold, height: 40, onPressed: () => _act(e.godWin)),
+                        const SizedBox(height: 8),
+                      ],
+                      Row(children: [
+                        Expanded(
+                          child: PixelButton('Attacco',
+                              icon: 'spada', onPressed: e.isOver ? null : () => _act(() => e.attack(_target))),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PixelButton('Abilità',
+                              icon: 'scintilla', onPressed: e.isOver ? null : _openAbilities),
+                        ),
+                      ]),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(
+                          child: PixelButton('Oggetto',
+                              icon: 'pozione',
+                              style: PixelButtonStyle.secondary,
+                              onPressed: e.isOver ? null : _openItems),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PixelButton('Fuga',
+                              icon: 'vento',
+                              style: PixelButtonStyle.secondary,
+                              onPressed: e.isOver || !e.canFlee ? null : () => _act(e.flee)),
+                        ),
+                      ]),
+                    ],
+                  ),
                 ),
             ],
           ),
@@ -247,62 +287,60 @@ class _CombatScreenState extends ConsumerState<CombatScreen> {
   }
 
   Color _logColor(LogKind k) => switch (k) {
-        LogKind.info => GameColors.text,
-        LogKind.playerHit => const Color(0xFFF2C46D),
-        LogKind.enemyHit => const Color(0xFFF08A7E),
-        LogKind.heal => const Color(0xFF8FD48F),
-        LogKind.status => const Color(0xFFB9A6E8),
-        LogKind.miss => GameColors.textDim,
-        LogKind.reward => GameColors.gold,
+        LogKind.info => Px.parch,
+        LogKind.playerHit => Px.gold,
+        LogKind.enemyHit => Px.red,
+        LogKind.heal => Px.green,
+        LogKind.status => Px.pink,
+        LogKind.miss => Px.mist,
+        LogKind.reward => Px.yellow,
       };
 }
 
 class _EnemyCard extends StatelessWidget {
   final Combatant c;
   final bool selected;
+  final double spriteSize;
   final VoidCallback? onTap;
 
-  const _EnemyCard({required this.c, required this.selected, this.onTap});
+  const _EnemyCard({required this.c, required this.selected, required this.spriteSize, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final m = c.monster!;
-    return Opacity(
-      opacity: c.alive ? 1 : 0.3,
-      child: GestureDetector(
-        onTap: onTap,
+    return GestureDetector(
+      onTap: onTap,
+      child: Opacity(
+        opacity: c.alive ? 1 : 0.25,
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.all(8),
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: GameColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? GameColors.gold : Colors.white.withValues(alpha: 0.06),
-              width: selected ? 2 : 1,
-            ),
+            border: Border.all(color: selected ? Px.gold : Colors.transparent, width: 3),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              GameArt(
-                asset: 'assets/game/monsters/${m.id}.jpg',
-                fallbackIcon: m.icon,
-                color: m.color,
-                size: m.isBoss ? 140 : 84,
+              if (selected) PixelIcon('giu', scale: 2, tint: const {'r': Px.gold}),
+              MonsterSprite(m.id, size: spriteSize),
+              const SizedBox(height: 2),
+              Container(
+                color: Px.ink.withValues(alpha: 0.8),
+                padding: const EdgeInsets.fromLTRB(3, 3, 3, 2),
+                child: Column(
+                  children: [
+                    Text(c.name.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Px.title(5.5, color: Px.white)),
+                    const SizedBox(height: 3),
+                    PixelBar(value: c.hp, max: c.maxHp, color: Px.red, segments: 8, height: 5),
+                    Text('${c.hp}/${c.maxHp}', style: Px.body(15)),
+                    _StatusRow(c.statuses),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                c.name,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              StatBar(value: c.hp, max: c.maxHp, color: GameColors.hp, height: 6),
-              Text('${c.hp}/${c.maxHp}',
-                  style: const TextStyle(fontSize: 11, color: GameColors.textDim)),
-              _StatusRow(c.statuses),
             ],
           ),
         ),
@@ -317,74 +355,16 @@ class _StatusRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (statuses.isEmpty) return const SizedBox(height: 16);
+    if (statuses.isEmpty) return const SizedBox(height: 4);
     return Wrap(
-      spacing: 4,
+      spacing: 3,
       children: [
         for (final s in statuses)
           Tooltip(
             message: '${s.type.label} (${s.turns})',
-            child: Icon(
-              s.type.icon,
-              size: 16,
-              color: s.type.isNegative ? const Color(0xFFF08A7E) : const Color(0xFF8FD48F),
-            ),
+            child: PixelIcon(iconForStatus(s.type), scale: 1.3),
           ),
       ],
-    );
-  }
-}
-
-class _ActionBar extends StatelessWidget {
-  final bool canFlee;
-  final VoidCallback onAttack;
-  final VoidCallback onAbility;
-  final VoidCallback onItem;
-  final VoidCallback onFlee;
-
-  const _ActionBar({
-    required this.canFlee,
-    required this.onAttack,
-    required this.onAbility,
-    required this.onItem,
-    required this.onFlee,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    Widget btn(String label, IconData icon, VoidCallback? onTap, {bool primary = false}) =>
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: primary
-                ? FilledButton.icon(
-                    onPressed: onTap,
-                    icon: Icon(icon),
-                    label: Text(label),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                  )
-                : OutlinedButton.icon(
-                    onPressed: onTap,
-                    icon: Icon(icon),
-                    label: Text(label),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                  ),
-          ),
-        );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-      child: Column(
-        children: [
-          Row(children: [
-            btn('Attacco', Icons.gavel, onAttack, primary: true),
-            btn('Abilità', Icons.auto_awesome, onAbility, primary: true),
-          ]),
-          Row(children: [
-            btn('Oggetto', Icons.local_drink, onItem),
-            btn('Fuga', Icons.directions_run, canFlee ? onFlee : null),
-          ]),
-        ],
-      ),
     );
   }
 }
@@ -403,48 +383,48 @@ class _ResultPanel extends StatelessWidget {
       CombatPhase.fled => 'Sei fuggito',
       CombatPhase.playerTurn => '',
     };
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: GameColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: GameColors.gold.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w800, color: GameColors.gold)),
-          if (summary.outcome == CombatPhase.victory) ...[
-            const SizedBox(height: 6),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+      child: PixelPanel(
+        border: summary.outcome == CombatPhase.victory ? Px.gold : Px.steel,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Row(
               children: [
-                Text('+${summary.xp} XP   '),
-                CoinsText(summary.coins),
+                PixelIcon(
+                  switch (summary.outcome) {
+                    CombatPhase.victory => 'trofei',
+                    CombatPhase.defeat => 'teschio',
+                    _ => 'vento',
+                  },
+                  scale: 2.5,
+                ),
+                const SizedBox(width: 10),
+                Text(title.toUpperCase(), style: Px.title(12, color: Px.gold, shadow: true)),
               ],
             ),
-            if (summary.levelsGained > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Sali di livello! (+${summary.levelsGained})',
-                  style: const TextStyle(color: GameColors.xp, fontWeight: FontWeight.w700),
-                ),
+            if (summary.outcome == CombatPhase.victory) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text('+${summary.xp} ESP   ', style: Px.body(20, color: Px.blue)),
+                  CoinsText(summary.coins),
+                ],
               ),
-            const SizedBox(height: 8),
-            MaterialsSummary(summary.drops, emptyText: 'Nessun materiale.'),
+              if (summary.levelsGained > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('LIVELLO SU! (+${summary.levelsGained})', style: Px.title(8, color: Px.yellow)),
+                ),
+              const SizedBox(height: 8),
+              MaterialsSummary(summary.drops, emptyText: 'Nessun materiale.'),
+            ],
+            const SizedBox(height: 12),
+            PixelButton('Continua', icon: 'freccia', onPressed: onContinue),
           ],
-          const SizedBox(height: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-            onPressed: onContinue,
-            child: const Text('Continua'),
-          ),
-        ],
+        ),
       ),
     );
   }

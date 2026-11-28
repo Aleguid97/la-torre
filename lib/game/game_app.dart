@@ -22,16 +22,21 @@ class TowerGameApp extends ConsumerWidget {
         if (a == null) continue;
         gameMessengerKey.currentState?.showSnackBar(
           SnackBar(
-            backgroundColor: GameColors.surfaceHigh,
             content: Row(
               children: [
-                Icon(a.icon, color: GameColors.gold),
+                PixelIcon(iconForAchievement(a.id), scale: 2.5),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    'Trofeo sbloccato: ${a.name}'
-                    '${a.rewardCoins > 0 ? ' (+${formatCoins(a.rewardCoins)})' : ''}',
-                    style: const TextStyle(color: GameColors.text),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('TROFEO SBLOCCATO', style: Px.title(7, color: Px.gold)),
+                      Text(
+                        '${a.name}${a.rewardCoins > 0 ? ' (+${formatCoins(a.rewardCoins)})' : ''}',
+                        style: Px.body(20),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -59,7 +64,7 @@ class _GameRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final game = ref.watch(gameProvider);
     if (!game.loaded) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(body: Center(child: PixelIcon('clessidra', scale: 5)));
     }
     final active = game.active;
     if (active == null) return const ProfilesScreen();

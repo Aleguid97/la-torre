@@ -5,48 +5,155 @@ import '../data/materials.dart';
 import '../models/defs.dart';
 import '../models/player.dart';
 import '../models/rarity.dart';
+import 'pixel/icon_map.dart';
+import 'pixel/palette.dart';
+import 'pixel/pixel_icons.dart';
+import 'pixel/pixel_widgets.dart';
 
-// Palette e componenti condivisi del gioco.
+export 'pixel/icon_map.dart';
+export 'pixel/palette.dart';
+export 'pixel/pixel_icons.dart';
+export 'pixel/pixel_widgets.dart';
 
-class GameColors {
-  static const background = Color(0xFF14121C);
-  static const surface = Color(0xFF1F1B2B);
-  static const surfaceHigh = Color(0xFF2A2539);
-  static const gold = Color(0xFFE0B35A);
-  static const text = Color(0xFFEDE6D6);
-  static const textDim = Color(0xFFA59D8E);
-  static const hp = Color(0xFFD9534F);
-  static const xp = Color(0xFF6C9BE8);
-  static const silver = Color(0xFFC9CED6);
-  static const copper = Color(0xFFC77B4A);
-}
+// Tema e componenti condivisi, tutti in stile pixel art.
 
 ThemeData buildGameTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: GameColors.gold,
-    brightness: Brightness.dark,
-  ).copyWith(
-    primary: GameColors.gold,
-    surface: GameColors.surface,
-    onSurface: GameColors.text,
+  const scheme = ColorScheme.dark(
+    primary: Px.orange,
+    onPrimary: Px.white,
+    secondary: Px.gold,
+    onSecondary: Px.ink,
+    surface: Px.night,
+    onSurface: Px.parch,
+    error: Px.red,
   );
+  final square = RoundedRectangleBorder(
+    borderRadius: BorderRadius.zero,
+    side: const BorderSide(color: Px.ink, width: 3),
+  );
+  ButtonStyle buttonStyle(Color bg, Color fg) => ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.disabled) ? Px.night : bg),
+        foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.disabled) ? Px.steel : fg),
+        overlayColor: WidgetStatePropertyAll(Px.white.withValues(alpha: 0.08)),
+        shape: WidgetStatePropertyAll(square),
+        elevation: const WidgetStatePropertyAll(0),
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
+        textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontFamily: Px.fontTitle, fontSize: 8, height: 1.5)),
+      );
+
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: GameColors.background,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: GameColors.background,
-      foregroundColor: GameColors.text,
-      centerTitle: false,
+    fontFamily: Px.fontBody,
+    scaffoldBackgroundColor: Px.ink,
+    splashFactory: NoSplash.splashFactory,
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(fontSize: 22, color: Px.parch),
+      bodyMedium: TextStyle(fontSize: 20, color: Px.parch),
+      bodySmall: TextStyle(fontSize: 17, color: Px.mist),
+      titleMedium: TextStyle(fontSize: 22, color: Px.parch),
+      titleSmall: TextStyle(fontSize: 20, color: Px.parch),
+      labelLarge: TextStyle(fontFamily: Px.fontTitle, fontSize: 8),
     ),
-    cardTheme: CardThemeData(
-      color: GameColors.surface,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Px.ink,
+      foregroundColor: Px.gold,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        fontFamily: Px.fontTitle,
+        fontSize: 11,
+        color: Px.gold,
+        shadows: [Shadow(color: Px.darkBrown, offset: Offset(2, 2))],
       ),
     ),
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => PixelIcon('indietro', scale: 2.5),
+    ),
+    cardTheme: CardThemeData(
+      color: Px.night,
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: Px.steel, width: 3),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: buttonStyle(Px.orange, Px.white)),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: buttonStyle(Px.orange, Px.white)),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle(Px.slate, Px.parch)),
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: const WidgetStatePropertyAll(Px.gold),
+        shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
+        textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontFamily: Px.fontTitle, fontSize: 8, height: 1.5)),
+        overlayColor: WidgetStatePropertyAll(Px.gold.withValues(alpha: 0.1)),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Px.night,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: Px.steel, width: 3),
+      ),
+      titleTextStyle: Px.title(10, color: Px.gold, shadow: true),
+      contentTextStyle: Px.body(20),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Px.night,
+      shape: Border(top: BorderSide(color: Px.steel, width: 3)),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: Px.slate,
+      contentTextStyle: Px.body(20),
+      shape: const RoundedRectangleBorder(
+        side: BorderSide(color: Px.ink, width: 3),
+      ),
+      behavior: SnackBarBehavior.floating,
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelStyle: Px.title(7),
+      unselectedLabelStyle: Px.title(7),
+      labelColor: Px.gold,
+      unselectedLabelColor: Px.mist,
+      indicator: const UnderlineTabIndicator(borderSide: BorderSide(color: Px.gold, width: 3)),
+      dividerColor: Px.slate,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Px.ink,
+      labelStyle: Px.body(20, color: Px.mist),
+      border: const OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: Px.steel, width: 3),
+      ),
+      enabledBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: Px.steel, width: 3),
+      ),
+      focusedBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: Px.gold, width: 3),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      titleTextStyle: Px.body(21),
+      subtitleTextStyle: Px.body(17, color: Px.mist),
+      iconColor: Px.gold,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: Px.night,
+      textStyle: Px.body(20),
+      shape: const RoundedRectangleBorder(side: BorderSide(color: Px.steel, width: 3)),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: Px.gold),
+    dividerTheme: const DividerThemeData(color: Px.slate, thickness: 3),
+    iconTheme: const IconThemeData(color: Px.gold),
   );
 }
 
@@ -56,54 +163,88 @@ void showSnack(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Immagine del gioco con ripiego su icona finché la grafica non c'è.
-/// Le immagini vanno in assets/game/... e dichiarate nel pubspec.
-class GameArt extends StatelessWidget {
-  final String asset;
-  final IconData fallbackIcon;
-  final Color color;
-  final double size;
-  final double radius;
-
-  const GameArt({
-    super.key,
-    required this.asset,
-    required this.fallbackIcon,
-    required this.color,
-    this.size = 56,
-    this.radius = 12,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final fallback = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.45),
-            color.withValues(alpha: 0.15),
+/// Finestra di dialogo in stile pixel.
+Future<T?> showPixelDialog<T>(
+  BuildContext context, {
+  required String title,
+  required Widget body,
+  required List<Widget> actions,
+  bool dismissible = true,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: dismissible,
+    barrierColor: Px.ink.withValues(alpha: 0.75),
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(20),
+      child: PixelPanel(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title.toUpperCase(), style: Px.title(10, color: Px.gold, shadow: true)),
+            const SizedBox(height: 12),
+            Flexible(child: SingleChildScrollView(child: DefaultTextStyle(style: Px.body(20), child: body))),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (var i = 0; i < actions.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(child: actions[i]),
+                ],
+              ],
+            ),
           ],
         ),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
       ),
-      child: Icon(fallbackIcon, color: color, size: size * 0.55),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: Image.asset(
-        asset,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
+    ),
+  );
+}
+
+/// Foglio dal basso in stile pixel.
+Future<void> showPixelSheet(BuildContext context, {required String title, required List<Widget> children}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+          children: [PixelHeading(title), ...children],
+        ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+// ─── Alias per compatibilità con il resto del codice ──────────────────────
+
+class GameColors {
+  static const background = Px.ink;
+  static const surface = Px.night;
+  static const surfaceHigh = Px.slate;
+  static const gold = Px.gold;
+  static const text = Px.parch;
+  static const textDim = Px.mist;
+  static const hp = Px.red;
+  static const xp = Px.blue;
+  static const silver = Px.silver;
+  static const copper = Px.ochre;
+}
+
+class SectionTitle extends StatelessWidget {
+  final String text;
+  final Widget? trailing;
+  const SectionTitle(this.text, {super.key, this.trailing});
+
+  @override
+  Widget build(BuildContext context) => PixelHeading(text, trailing: trailing);
 }
 
 class StatBar extends StatelessWidget {
@@ -112,6 +253,7 @@ class StatBar extends StatelessWidget {
   final Color color;
   final String? label;
   final double height;
+  final int segments;
 
   const StatBar({
     super.key,
@@ -119,36 +261,19 @@ class StatBar extends StatelessWidget {
     required this.max,
     required this.color,
     this.label,
-    this.height = 10,
+    this.height = 9,
+    this.segments = 12,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final ratio = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0).toDouble();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (label != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Text(
-              label!,
-              style: const TextStyle(fontSize: 12, color: GameColors.textDim),
-            ),
-          ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(height / 2),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: height,
-            backgroundColor: Colors.white.withValues(alpha: 0.08),
-            color: color,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => PixelBar(
+        value: value,
+        max: max,
+        color: color,
+        label: label,
+        height: height,
+        segments: segments,
+      );
 }
 
 class RarityChip extends StatelessWidget {
@@ -156,20 +281,7 @@ class RarityChip extends StatelessWidget {
   const RarityChip(this.rarity, {super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: rarity.color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: rarity.color.withValues(alpha: 0.6)),
-      ),
-      child: Text(
-        rarity.label,
-        style: TextStyle(fontSize: 11, color: rarity.color, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PixelTag(rarity.label, rarity.color);
 }
 
 class ElementChips extends StatelessWidget {
@@ -180,15 +292,15 @@ class ElementChips extends StatelessWidget {
   Widget build(BuildContext context) {
     if (elements.isEmpty) return const SizedBox.shrink();
     return Wrap(
-      spacing: 6,
+      spacing: 8,
       children: [
         for (final e in elements)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(e.icon, size: 14, color: e.color),
-              const SizedBox(width: 2),
-              Text(e.label, style: TextStyle(fontSize: 12, color: e.color)),
+              PixelIcon(iconForElement(e), scale: 1.5),
+              const SizedBox(width: 3),
+              Text(e.label, style: Px.body(17, color: e.color)),
             ],
           ),
       ],
@@ -196,30 +308,37 @@ class ElementChips extends StatelessWidget {
   }
 }
 
+// ─── Monete ─────────────────────────────────────────────────────────────────
+
+const _silverTint = {'g': Px.mist, 'y': Px.silver, 'o': Px.steel};
+const _copperTint = {'g': Px.rust, 'y': Px.ochre, 'o': Px.brown};
+
 /// Monete in oro, argento e rame (stessa valuta del copilota).
 class CoinsText extends StatelessWidget {
   final int copper;
   final double fontSize;
-  const CoinsText(this.copper, {super.key, this.fontSize = 14});
+  const CoinsText(this.copper, {super.key, this.fontSize = 20});
 
   @override
   Widget build(BuildContext context) {
     final c = CurrencyDisplay.fromCopper(copper);
-    Widget coin(int n, Color color, String unit) => Row(
+    Widget coin(int n, Map<String, Color>? tint) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.circle, size: fontSize * 0.75, color: color),
-            const SizedBox(width: 3),
-            Text('$n $unit', style: TextStyle(fontSize: fontSize)),
+            PixelIcon('moneta', scale: 1.4, tint: tint),
+            const SizedBox(width: 2),
+            Text('$n', style: Px.body(fontSize)),
           ],
         );
-    final parts = <Widget>[
-      if (c.gold > 0) coin(c.gold, GameColors.gold, 'oro'),
-      if (c.silver > 0) coin(c.silver, GameColors.silver, 'arg'),
-      if (c.copper > 0 || (c.gold == 0 && c.silver == 0))
-        coin(c.copper, GameColors.copper, 'rame'),
-    ];
-    return Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: parts);
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (c.gold > 0) coin(c.gold, null),
+        if (c.silver > 0) coin(c.silver, _silverTint),
+        if (c.copper > 0 || (c.gold == 0 && c.silver == 0)) coin(c.copper, _copperTint),
+      ],
+    );
   }
 }
 
@@ -233,36 +352,36 @@ String formatCoins(int copper) {
   return parts.join(' ');
 }
 
-class SectionTitle extends StatelessWidget {
-  final String text;
-  final Widget? trailing;
-  const SectionTitle(this.text, {super.key, this.trailing});
+// ─── Riquadro icona ─────────────────────────────────────────────────────────
+
+/// Un'icona a pixel dentro un piccolo riquadro incassato.
+class IconSlot extends StatelessWidget {
+  final String icon;
+  final Color border;
+  final double size;
+  final PixelGrid? grid;
+
+  const IconSlot(this.icon, {super.key, this.border = Px.slate, this.size = 44, this.grid});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 12,
-                letterSpacing: 1.4,
-                fontWeight: FontWeight.w700,
-                color: GameColors.gold,
-              ),
-            ),
-          ),
-          ?trailing,
-        ],
+    final g = grid ?? pixelIcons[icon] ?? pixelIcons['stella']!;
+    final scale = (size - 10) / (g.first.length + 2);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Px.ink,
+        border: Border.all(color: border, width: 3),
       ),
+      alignment: Alignment.center,
+      child: PixelIcon.grid(g, scale: scale.floorToDouble().clamp(1, 8)),
     );
   }
 }
 
-/// Riga di un materiale con icona di categoria e colore di rarità.
+// ─── Materiali e oggetti ────────────────────────────────────────────────────
+
 class MaterialRow extends StatelessWidget {
   final String materialId;
   final int count;
@@ -281,22 +400,30 @@ class MaterialRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = materialById(materialId);
     if (m == null) return const SizedBox.shrink();
-    return ListTile(
-      dense: true,
+    return InkWell(
       onTap: onTap,
-      leading: GameArt(
-        asset: 'assets/game/materials/${m.id}.png',
-        fallbackIcon: m.category.icon,
-        color: m.rarity.color,
-        size: 36,
-        radius: 8,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            IconSlot(iconForCategory(m.category), border: m.rarity.color, size: 40),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(m.name, style: Px.body(20)),
+                  Text(
+                    '${m.category.label} · ${m.rarity.label}${m.element != null ? ' · ${m.element!.label}' : ''}',
+                    style: Px.body(16, color: m.rarity.color),
+                  ),
+                ],
+              ),
+            ),
+            trailing ?? Text('x$count', style: Px.title(8)),
+          ],
+        ),
       ),
-      title: Text(m.name),
-      subtitle: Text(
-        '${m.category.label} · ${m.rarity.label}${m.element != null ? ' · ${m.element!.label}' : ''}',
-        style: TextStyle(fontSize: 12, color: m.rarity.color),
-      ),
-      trailing: trailing ?? Text('x$count', style: const TextStyle(fontSize: 15)),
     );
   }
 }
@@ -309,21 +436,30 @@ class MaterialsSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (materials.isEmpty) {
-      return Text(emptyText, style: const TextStyle(color: GameColors.textDim));
+    final list = materials.entries.where((e) => materialById(e.key) != null).toList();
+    if (list.isEmpty) {
+      return Text(emptyText, style: Px.body(18, color: Px.mist));
     }
     return Wrap(
       spacing: 6,
       runSpacing: 6,
       children: [
-        for (final e in materials.entries)
-          if (materialById(e.key) != null)
-            Chip(
-              visualDensity: VisualDensity.compact,
-              avatar: Icon(materialById(e.key)!.category.icon,
-                  size: 16, color: materialById(e.key)!.rarity.color),
-              label: Text('${materialById(e.key)!.name} x${e.value}'),
+        for (final e in list)
+          Container(
+            padding: const EdgeInsets.fromLTRB(4, 2, 8, 2),
+            decoration: BoxDecoration(
+              color: Px.ink,
+              border: Border.all(color: materialById(e.key)!.rarity.color, width: 2),
             ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PixelIcon(iconForCategory(materialById(e.key)!.category), scale: 1.5),
+                const SizedBox(width: 4),
+                Text('${materialById(e.key)!.name} x${e.value}', style: Px.body(17)),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -345,47 +481,75 @@ class ItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return InkWell(
       onTap: onTap,
-      leading: GameArt(
-        asset: 'assets/game/items/${item.templateId}.png',
-        fallbackIcon: item.kind.icon,
-        color: item.rarity.color,
-        size: 42,
-        radius: 10,
-      ),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(
-              item.stackable && item.quantity > 1
-                  ? '${item.name} x${item.quantity}'
-                  : item.name,
-              style: TextStyle(color: item.rarity.color, fontWeight: FontWeight.w600),
-              overflow: TextOverflow.ellipsis,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconSlot(iconForItem(item.template), border: item.rarity.color, size: 46),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.stackable && item.quantity > 1
+                              ? '${item.name} x${item.quantity}'
+                              : item.name,
+                          style: Px.body(21, color: item.rarity.color),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (item.template.unique) ...[
+                        const SizedBox(width: 6),
+                        PixelIcon('stella', scale: 1.4),
+                      ],
+                      if (equipped) ...[
+                        const SizedBox(width: 6),
+                        PixelIcon('spunta', scale: 1.4),
+                      ],
+                    ],
+                  ),
+                  Text(item.summary, style: Px.body(17, color: Px.silver)),
+                  if (item.elements.isNotEmpty) ElementChips(item.elements),
+                ],
+              ),
             ),
-          ),
-          if (item.template.unique) ...[
             const SizedBox(width: 6),
-            Tooltip(
-              message: 'Oggetto unico',
-              child: Icon(Icons.star, size: 16, color: item.rarity.color),
-            ),
+            trailing ?? RarityChip(item.rarity),
           ],
-          if (equipped) ...[
-            const SizedBox(width: 6),
-            const Icon(Icons.check_circle, size: 16, color: GameColors.gold),
-          ],
-        ],
+        ),
       ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(item.summary, style: const TextStyle(fontSize: 12)),
-          if (item.elements.isNotEmpty) ElementChips(item.elements),
-        ],
-      ),
-      trailing: trailing ?? RarityChip(item.rarity),
     );
   }
+}
+
+/// Lo sprite del personaggio in un riquadro.
+class HeroPortrait extends StatelessWidget {
+  final String classId;
+  final String raceId;
+  final double size;
+  const HeroPortrait({super.key, required this.classId, required this.raceId, this.size = 64});
+
+  @override
+  Widget build(BuildContext context) => IconSlot('', grid: heroSprite(classId, raceId), size: size, border: Px.steel);
+}
+
+/// Sprite di un mostro (file a pixel), con l'icona di riserva.
+class MonsterSprite extends StatelessWidget {
+  final String id;
+  final double size;
+  const MonsterSprite(this.id, {super.key, this.size = 96});
+
+  @override
+  Widget build(BuildContext context) => PixelSprite(
+        asset: 'assets/game/monsters/$id.png',
+        size: size,
+        fallback: PixelIcon('teschio', scale: 3),
+      );
 }

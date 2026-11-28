@@ -44,3 +44,12 @@ flutter:
   assets:
     - assets/game/monsters/
     - assets/game/audio/
+
+  # Font a pixel (licenza SIL Open Font, file in assets/game/fonts)
+  fonts:
+    - family: PressStart
+      fonts:
+        - asset: assets/game/fonts/PressStart2P-Regular.ttf
+    - family: VT323
+      fonts:
+        - asset: assets/game/fonts/VT323-Regular.ttf

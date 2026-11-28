@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../audio/game_music.dart';
+import '../../config.dart';
 import '../../data/achievements.dart';
 import '../../data/floors.dart';
 import '../../data/races_classes.dart';
@@ -15,6 +16,7 @@ import 'commissions_screen.dart';
 import 'crafting_screen.dart';
 import 'exploration_screen.dart';
 import 'floor_screen.dart';
+import 'god_mode_screen.dart';
 import 'inventory_screen.dart';
 import 'shop_screen.dart';
 import 'tower_screen.dart';
@@ -31,104 +33,103 @@ class TownScreen extends ConsumerWidget {
     final p = ref.watch(gameProvider).active;
     if (p == null) return const SizedBox.shrink();
     GameMusic.play(p.inTower ? MusicTrack.torre : MusicTrack.citta);
+    final reached = p.highestFloorUnlocked > floors.length ? floors.length : p.highestFloorUnlocked;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Città di Valguado'),
+        title: const Text('VALGUADO'),
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: GameMusic.enabled,
             builder: (_, on, _) => IconButton(
               tooltip: on ? 'Spegni la musica' : 'Accendi la musica',
-              icon: Icon(on ? Icons.music_note : Icons.music_off),
+              icon: PixelIcon(on ? 'musica' : 'muto', scale: 2),
               onPressed: () => GameMusic.setEnabled(!on),
             ),
           ),
-          PopupMenuButton<String>(
-            onSelected: (v) {
-              if (v == 'profiles') ref.read(gameProvider.notifier).closeCharacter();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'profiles', child: Text('Cambia personaggio')),
-            ],
+          if (kGodModeEnabled)
+            IconButton(
+              tooltip: 'Modalità Dio',
+              icon: PixelIcon('stella', scale: 2),
+              onPressed: () => _open(context, const GodModeScreen()),
+            ),
+          IconButton(
+            tooltip: 'Cambia eroe',
+            icon: PixelIcon('indietro', scale: 2),
+            onPressed: () => ref.read(gameProvider.notifier).closeCharacter(),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: EdgeInsets.zero,
         children: [
-          _HeroCard(p: p),
-          if (p.inTower)
-            Card(
-              color: GameColors.surfaceHigh,
-              child: ListTile(
-                leading: const Icon(Icons.stairs, color: GameColors.gold),
-                title: Text('Sei ancora nella torre, piano ${p.run!.floor}'),
-                subtitle: const Text('Riprendi la spedizione.'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _open(context, const FloorScreen()),
-              ),
+          const PixelScene(biome: 'citta', height: 90),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _HeroCard(p: p),
+                if (p.inTower)
+                  _Banner(
+                    icon: 'scale',
+                    title: 'Sei nella torre, piano ${p.run!.floor}',
+                    subtitle: 'Riprendi la spedizione.',
+                    onTap: () => _open(context, const FloorScreen()),
+                  ),
+                if (p.isExploring) _ExplorationBanner(p: p, onTap: () => _open(context, const ExplorationScreen())),
+                const PixelHeading('La torre'),
+                _PlaceCard(
+                  icon: 'torre',
+                  title: 'Ingresso della Torre',
+                  subtitle: 'Piano più alto: $reached di $towerTotalFloors',
+                  onTap: () => _open(context, const TowerScreen()),
+                ),
+                _PlaceCard(
+                  icon: 'spedizioni',
+                  title: 'Spedizioni',
+                  subtitle: 'Esplora da solo, da 15 minuti a 8 ore',
+                  onTap: () => _open(context, const ExplorationScreen()),
+                ),
+                const PixelHeading('Botteghe'),
+                for (final s in Station.values)
+                  _PlaceCard(
+                    icon: iconForStation(s),
+                    title: s.placeName,
+                    subtitle: switch (s) {
+                      Station.fucina => 'Armi, armature, scudi, amuleti',
+                      Station.alchimia => 'Pozioni, antidoti, bombe',
+                      Station.cucina => 'Piatti che curano e rinforzano',
+                    },
+                    onTap: () => _open(context, CraftingScreen(station: s)),
+                  ),
+                const PixelHeading('Piazza'),
+                _PlaceCard(
+                  icon: 'emporio',
+                  title: 'Emporio di Tessa',
+                  subtitle: 'Materiali, ricette, vendita del bottino',
+                  onTap: () => _open(context, const ShopScreen()),
+                ),
+                _PlaceCard(
+                  icon: 'commissioni',
+                  title: 'Ufficio Commissioni',
+                  subtitle: 'Incarichi del giorno e degli abitanti',
+                  onTap: () => _open(context, const CommissionsScreen()),
+                ),
+                _PlaceCard(
+                  icon: 'trofei',
+                  title: 'Sala dei Trofei',
+                  subtitle: '${p.achievements.length} di ${achievements.length} sbloccati',
+                  onTap: () => _open(context, const TrophiesScreen()),
+                ),
+                _PlaceCard(
+                  icon: 'zaino',
+                  title: 'Zaino e scheda',
+                  subtitle: 'Equipaggiamento, oggetti, abilità',
+                  onTap: () => _open(context, const InventoryScreen()),
+                ),
+              ],
             ),
-          if (p.isExploring) _ExplorationBanner(p: p, onTap: () => _open(context, const ExplorationScreen())),
-          const SectionTitle('La torre'),
-          _PlaceCard(
-            title: 'Ingresso della Torre',
-            subtitle: 'Piano più alto raggiunto: ${p.highestFloorUnlocked > floors.length ? floors.length : p.highestFloorUnlocked} di $towerTotalFloors',
-            icon: Icons.castle,
-            color: GameColors.gold,
-            asset: 'assets/game/places/torre.png',
-            onTap: () => _open(context, const TowerScreen()),
-          ),
-          _PlaceCard(
-            title: 'Spedizioni',
-            subtitle: 'Manda il personaggio a esplorare da solo, da 15 minuti a 8 ore.',
-            icon: Icons.explore,
-            color: const Color(0xFF7FB3D5),
-            asset: 'assets/game/places/spedizioni.png',
-            onTap: () => _open(context, const ExplorationScreen()),
-          ),
-          const SectionTitle('Botteghe'),
-          for (final s in Station.values)
-            _PlaceCard(
-              title: s.placeName,
-              subtitle: s.placeDescription,
-              icon: s.icon,
-              color: s.color,
-              asset: 'assets/game/places/${s.name}.png',
-              onTap: () => _open(context, CraftingScreen(station: s)),
-            ),
-          const SectionTitle('Piazza'),
-          _PlaceCard(
-            title: 'Emporio di Tessa',
-            subtitle: 'Materiali di base e pergamene di ricette. Compra anche il tuo bottino.',
-            icon: Icons.storefront,
-            color: const Color(0xFFB98BD9),
-            asset: 'assets/game/places/negozio.png',
-            onTap: () => _open(context, const ShopScreen()),
-          ),
-          _PlaceCard(
-            title: 'Ufficio Commissioni',
-            subtitle: 'Incarichi giornalieri e richieste degli abitanti.',
-            icon: Icons.assignment,
-            color: const Color(0xFF8FBF5A),
-            asset: 'assets/game/places/commissioni.png',
-            onTap: () => _open(context, const CommissionsScreen()),
-          ),
-          _PlaceCard(
-            title: 'Sala dei Trofei',
-            subtitle: 'Trofei sbloccati: ${p.achievements.length} di ${achievements.length}.',
-            icon: Icons.emoji_events,
-            color: GameColors.gold,
-            asset: 'assets/game/places/trofei.png',
-            onTap: () => _open(context, const TrophiesScreen()),
-          ),
-          _PlaceCard(
-            title: 'Zaino e scheda',
-            subtitle: 'Equipaggiamento, oggetti, materiali e abilità.',
-            icon: Icons.backpack,
-            color: const Color(0xFFD9B44A),
-            asset: 'assets/game/places/zaino.png',
-            onTap: () => _open(context, const InventoryScreen()),
           ),
         ],
       ),
@@ -146,67 +147,92 @@ class _HeroCard extends StatelessWidget {
     final race = raceById(p.raceId);
     final mx = maxHp(p);
     final hp = p.inTower ? p.hp : mx;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return PixelPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              HeroPortrait(classId: p.classId, raceId: p.raceId, size: 72),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.name.toUpperCase(), style: Px.title(11, color: Px.white)),
+                    const SizedBox(height: 2),
+                    Text('${race.name} ${cls.name} · Liv ${p.level}', style: Px.body(20, color: Px.silver)),
+                    const SizedBox(height: 2),
+                    CoinsText(p.coins),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          PixelBar(value: hp, max: mx, color: Px.red, segments: 14, label: 'VITA $hp/$mx'),
+          const SizedBox(height: 6),
+          if (p.level < maxLevel)
+            PixelBar(
+              value: p.xp,
+              max: xpToNext(p.level),
+              color: Px.blue,
+              segments: 14,
+              height: 6,
+              label: 'ESP ${p.xp}/${xpToNext(p.level)}',
+            )
+          else
+            Text('LIVELLO MASSIMO', style: Px.title(7, color: Px.blue)),
+          for (final f in p.foods) ...[
+            const SizedBox(height: 6),
             Row(
               children: [
-                GameArt(
-                  asset: 'assets/game/classes/${cls.id}.png',
-                  fallbackIcon: cls.icon,
-                  color: cls.color,
-                  size: 60,
-                ),
-                const SizedBox(width: 12),
+                PixelIcon('su', scale: 1.5),
+                const SizedBox(width: 6),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(p.name,
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                      Text('${race.name} ${cls.name} · Livello ${p.level}',
-                          style: const TextStyle(color: GameColors.textDim)),
-                      const SizedBox(height: 4),
-                      CoinsText(p.coins),
-                    ],
+                  child: Text(
+                    '${f.name}: ${f.stats.describe()} (${f.fightsLeft} scontri)',
+                    style: Px.body(18, color: Px.green),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            StatBar(value: hp, max: mx, color: GameColors.hp, label: 'Vita $hp / $mx'),
-            const SizedBox(height: 8),
-            if (p.level < maxLevel)
-              StatBar(
-                value: p.xp,
-                max: xpToNext(p.level),
-                color: GameColors.xp,
-                label: 'Esperienza ${p.xp} / ${xpToNext(p.level)}',
-                height: 6,
-              )
-            else
-              const Text('Livello massimo raggiunto', style: TextStyle(color: GameColors.xp)),
-            for (final f in p.foods) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.lunch_dining, size: 16, color: GameColors.gold),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      '${f.name}: ${f.stats.describe()} '
-                      '(ancora ${f.fightsLeft} combattimenti)',
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ],
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  final String icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  const _Banner({required this.icon, required this.title, required this.subtitle, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return PixelPanel(
+      fill: Px.slate,
+      border: Px.gold,
+      onTap: onTap,
+      child: Row(
+        children: [
+          PixelIcon(icon, scale: 2.5),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title.toUpperCase(), style: Px.title(7, color: Px.gold)),
+                const SizedBox(height: 2),
+                Text(subtitle, style: Px.body(18)),
+              ],
+            ),
+          ),
+          PixelIcon('freccia', scale: 2),
+        ],
       ),
     );
   }
@@ -221,68 +247,52 @@ class _ExplorationBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = p.exploration!;
     final done = e.isDone(DateTime.now());
-    return Card(
-      color: GameColors.surfaceHigh,
-      child: ListTile(
-        leading: Icon(done ? Icons.check_circle : Icons.hourglass_top, color: GameColors.gold),
-        title: Text(done
-            ? 'La spedizione al piano ${e.floor} è tornata!'
-            : 'In esplorazione al piano ${e.floor}'),
-        subtitle: Text(done
-            ? 'Raccogli il bottino.'
-            : 'Durata ${formatMinutes(e.minutes)}. Intanto non puoi combattere né craftare.'),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
+    return _Banner(
+      icon: done ? 'spunta' : 'clessidra',
+      title: done ? 'Spedizione tornata!' : 'In esplorazione al piano ${e.floor}',
+      subtitle: done
+          ? 'Raccogli il bottino.'
+          : 'Durata ${formatMinutes(e.minutes)}. Intanto niente scontri né crafting.',
+      onTap: onTap,
     );
   }
 }
 
 class _PlaceCard extends StatelessWidget {
+  final String icon;
   final String title;
   final String subtitle;
-  final IconData icon;
-  final Color color;
-  final String asset;
   final VoidCallback onTap;
 
   const _PlaceCard({
+    required this.icon,
     required this.title,
     required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.asset,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              GameArt(asset: asset, fallbackIcon: icon, color: color, size: 56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 3),
-                    Text(subtitle,
-                        style: const TextStyle(fontSize: 13, color: GameColors.textDim)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: GameColors.textDim),
-            ],
+    return PixelPanel(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      onTap: onTap,
+      child: Row(
+        children: [
+          PixelIcon(icon, scale: 3.5),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title.toUpperCase(), style: Px.title(8, color: Px.white)),
+                const SizedBox(height: 3),
+                Text(subtitle, style: Px.body(18, color: Px.mist)),
+              ],
+            ),
           ),
-        ),
+          PixelIcon('freccia', scale: 2),
+        ],
       ),
     );
   }
