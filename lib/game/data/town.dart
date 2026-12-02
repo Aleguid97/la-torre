@@ -187,7 +187,7 @@ const fixedCommissions = <Commission>[
   Commission(
     id: 'f_titano',
     title: 'Il signore del tuono',
-    description: 'Dicono che in cima alla cittadella si possa toccare il cielo. Prima però c\'è lui.',
+    description: 'Dicono che dalla cima del Picco si tocchi il cielo. Prima però c\'è chi la custodisce.',
     type: CommissionType.boss,
     targetId: '10',
     amount: 1,

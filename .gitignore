@@ -49,3 +49,13 @@ app.*.map.json
 
 # Flutter DevTools local settings
 devtools_options.yaml
+
+# Chiave PixelLab e file di lavoro degli sprite
+tools/.env
+tools/anteprima/
+tools/vecchi/
+
+# Chiave PixelLab e file di lavoro degli sprite
+tools/.env
+tools/anteprima/
+tools/vecchi/

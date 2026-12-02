@@ -34,6 +34,13 @@ const materials = <MaterialDef>[
       value: 5,
       description: 'Calda e folta, grigia come la nebbia del mattino.'),
   MaterialDef(
+      id: 'pelliccia_nera',
+      name: 'Pelliccia nera',
+      category: MaterialCategory.pelle,
+      rarity: Rarity.nonComune,
+      value: 12,
+      description: 'Assorbe la luce. Chi la indossa fa meno rumore di un\'ombra.'),
+  MaterialDef(
       id: 'carne_cinghiale',
       name: 'Carne di cinghiale',
       category: MaterialCategory.carne,

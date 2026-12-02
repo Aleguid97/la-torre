@@ -88,7 +88,7 @@ final achievements = <AchievementDef>[
   AchievementDef(
     id: 'sopra_le_nuvole',
     name: 'Sopra le nuvole',
-    description: 'Raggiungi la Cittadella del Cielo, al decimo piano.',
+    description: 'Raggiungi il Picco dei Draghi, al decimo piano.',
     icon: Icons.cloud,
     target: 10,
     rewardCoins: 600,

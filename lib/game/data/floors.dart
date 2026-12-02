@@ -16,7 +16,7 @@ const floors = <FloorDef>[
         'Oltre la porta della torre si apre un cielo che non dovrebbe esserci. '
         'Colline d\'erba alta, vento caldo, un villaggio di pastori lontano. '
         'Slime e lupi sono i primi a metterti alla prova.',
-    monsterIds: ['slime_verde', 'ratto_gigante', 'lupo_grigio', 'cinghiale'],
+    monsterIds: ['slime_verde', 'ratto_gigante', 'lupo_grigio', 'lupo_nero', 'cinghiale'],
     gatherables: [
       DropEntry('erba_medica', 0.5, min: 1, max: 3),
       DropEntry('ramo_frassino', 0.4, min: 1, max: 2),
@@ -159,11 +159,11 @@ const floors = <FloorDef>[
   ),
   FloorDef(
     number: 10,
-    name: 'Cittadella del Cielo',
+    name: 'Picco dei Draghi',
     biome: 'Cielo',
     description:
-        'Mura bianche sospese tra le nuvole, ponti di luce, il rombo continuo del tuono. '
-        'In cima, il Titano della Tempesta aspetta il suo prossimo sfidante.',
+        'Una vetta di roccia nera sopra le nuvole, battuta dal tuono, tra ossa enormi e nidi abbandonati. '
+        'In cima, qualcosa di antico aspetta il suo prossimo sfidante.',
     monsterIds: ['gargoyle_tempesta', 'arpia', 'golem_fulmine'],
     bossId: 'titano_tempesta',
     gatherables: [

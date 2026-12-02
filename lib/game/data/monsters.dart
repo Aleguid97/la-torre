@@ -62,6 +62,25 @@ const monsters = <MonsterDef>[
     color: Color(0xFF8C939C),
   ),
   MonsterDef(
+    id: 'lupo_nero',
+    name: 'Lupo nero',
+    description: 'Il capobranco. Non ulula mai: quando lo senti, è già alle tue spalle.',
+    level: 2,
+    hp: 30,
+    attack: 8,
+    defense: 3,
+    agility: 9,
+    xp: 15,
+    coins: 5,
+    skills: [MonsterSkill('Agguato', MonsterSkillKind.colpoForte, power: 1.6, chance: 0.3)],
+    drops: [
+      DropEntry('pelliccia_nera', 0.35),
+      DropEntry('zanna_lupo', 0.5),
+    ],
+    icon: Icons.pets,
+    color: Color(0xFF3A3A48),
+  ),
+  MonsterDef(
     id: 'cinghiale',
     name: 'Cinghiale',
     description: 'Testardo e irascibile. Carica tutto ciò che si muove.',
@@ -712,7 +731,7 @@ const monsters = <MonsterDef>[
     color: Color(0xFF68386C),
   ),
 
-  // ── PIANO 10: Cittadella del Cielo (livello consigliato 19) ──
+  // ── PIANO 10: Picco dei Draghi (livello consigliato 19) ──
   MonsterDef(
     id: 'gargoyle_tempesta',
     name: 'Gargoyle di tempesta',
