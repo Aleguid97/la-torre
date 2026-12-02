@@ -102,23 +102,23 @@ const monsters = <MonsterDef>[
 
   // ── Piano 2: Bosco Sussurrante (livello consigliato 3) ──
   MonsterDef(
-    id: 'micotide',
-    name: 'Micotide',
-    description: 'Un fungo che cammina e soffia spore velenose.',
+    id: 'goblin',
+    name: 'Goblin del bosco',
+    description: 'Piccolo, verde e avido. Ruba ai viandanti e sotterra il bottino sotto le querce.',
     level: 3,
-    hp: 40,
-    attack: 9,
+    hp: 34,
+    attack: 10,
     defense: 4,
-    agility: 3,
+    agility: 10,
     xp: 18,
-    coins: 6,
-    skills: [MonsterSkill('Spore tossiche', MonsterSkillKind.veleno, chance: 0.3)],
+    coins: 10,
+    skills: [MonsterSkill('Colpo basso', MonsterSkillKind.colpoForte, power: 1.5, chance: 0.25)],
     drops: [
-      DropEntry('spore_luminose', 0.7),
-      DropEntry('cappello_fungo', 0.35),
+      DropEntry('ferraglia_goblin', 0.6, min: 1, max: 2),
+      DropEntry('spore_luminose', 0.3),
     ],
-    icon: Icons.spa,
-    color: Color(0xFFC27C5B),
+    icon: Icons.pest_control,
+    color: Color(0xFF5B7A3A),
   ),
   MonsterDef(
     id: 'ragno_tessitore',
@@ -140,17 +140,20 @@ const monsters = <MonsterDef>[
     color: Color(0xFF6D5C7E),
   ),
   MonsterDef(
-    id: 'folletto_spinoso',
-    name: 'Folletto spinoso',
-    description: 'Ride mentre ti tira spine. Odia chi taglia gli alberi.',
+    id: 'spirito_foresta',
+    name: 'Spirito della foresta',
+    description: 'Corteccia, muschio e corna di cervo. Il bosco gli ha dato un corpo per difendersi da chi lo taglia.',
     level: 4,
-    hp: 30,
+    hp: 38,
     attack: 11,
-    defense: 4,
-    agility: 12,
-    xp: 20,
-    coins: 8,
-    skills: [MonsterSkill('Raffica di spine', MonsterSkillKind.multiplo, power: 0.7, chance: 0.25)],
+    defense: 5,
+    agility: 7,
+    xp: 21,
+    coins: 7,
+    skills: [
+      MonsterSkill('Radici', MonsterSkillKind.stordente, chance: 0.2),
+      MonsterSkill('Linfa', MonsterSkillKind.cura, power: 0.10, chance: 0.1),
+    ],
     drops: [
       DropEntry('spina_folletto', 0.4),
       DropEntry('spore_luminose', 0.3),
@@ -182,9 +185,9 @@ const monsters = <MonsterDef>[
 
   // ── Piano 3: Palude Nebbiosa (livello consigliato 5) ──
   MonsterDef(
-    id: 'rana_gigante',
-    name: 'Rana gigante',
-    description: 'Lingua lunga tre metri e appetito senza fondo.',
+    id: 'rospo_palude',
+    name: 'Rospo mostruoso',
+    description: 'Grosso come un barile, gonfio d\'acqua marcia. Ingoia tutto ciò che gli passa davanti.',
     level: 5,
     hp: 55,
     attack: 13,
@@ -192,7 +195,7 @@ const monsters = <MonsterDef>[
     agility: 8,
     xp: 30,
     coins: 10,
-    skills: [MonsterSkill('Lingua', MonsterSkillKind.stordente, chance: 0.15)],
+    skills: [MonsterSkill('Lingua', MonsterSkillKind.stordente, chance: 0.15), MonsterSkill('Rigurgito', MonsterSkillKind.veleno, chance: 0.15)],
     drops: [
       DropEntry('coscia_rana', 0.7, min: 1, max: 2),
       DropEntry('pelle_viscida', 0.4),
@@ -201,9 +204,9 @@ const monsters = <MonsterDef>[
     color: Color(0xFF5E8C4A),
   ),
   MonsterDef(
-    id: 'sanguisuga',
-    name: 'Sanguisuga gigante',
-    description: 'Si attacca e non molla finché è sazia.',
+    id: 'strisciante',
+    name: 'Strisciante di palude',
+    description: 'Cammina curvo nel fango con artigli rossi di sangue. Si nutre di quello che riesce a succhiare.',
     level: 5,
     hp: 50,
     attack: 12,
@@ -220,9 +223,9 @@ const monsters = <MonsterDef>[
     color: Color(0xFF6B3A4A),
   ),
   MonsterDef(
-    id: 'spirito_nebbia',
-    name: 'Spirito della nebbia',
-    description: 'Una sagoma pallida che appare e scompare.',
+    id: 'annegato',
+    name: 'Annegato',
+    description: 'Un pescatore che la palude non ha mai restituito. Esce dalla nebbia con le mani fredde.',
     level: 6,
     hp: 42,
     attack: 15,
@@ -276,9 +279,9 @@ const monsters = <MonsterDef>[
     color: Color(0xFF5C4B6E),
   ),
   MonsterDef(
-    id: 'coboldo_minatore',
-    name: 'Coboldo minatore',
-    description: 'Piccolo, avido e armato di piccone.',
+    id: 'scavatore',
+    name: 'Scavatore delle profondità',
+    description: 'Pelle rossa come la ruggine e artigli consumati a forza di scavare. Raccoglie tutto ciò che luccica.',
     level: 7,
     hp: 66,
     attack: 17,
@@ -286,7 +289,7 @@ const monsters = <MonsterDef>[
     agility: 10,
     xp: 46,
     coins: 20,
-    skills: [MonsterSkill('Colpo di piccone', MonsterSkillKind.colpoForte, power: 1.5, chance: 0.25)],
+    skills: [MonsterSkill('Artigliata', MonsterSkillKind.colpoForte, power: 1.5, chance: 0.25)],
     drops: [
       DropEntry('minerale_ferro', 0.6, min: 1, max: 2),
       DropEntry('polvere_cristallo', 0.3),
@@ -315,9 +318,9 @@ const monsters = <MonsterDef>[
     color: Color(0xFFA1887F),
   ),
   MonsterDef(
-    id: 'golem_quarzo',
-    name: 'Golem di quarzo',
-    description: 'Cristalli tenuti insieme da una magia dimenticata.',
+    id: 'troll_caverne',
+    name: 'Troll delle caverne',
+    description: 'Mastica cristalli come fossero pane. Dicono che nello stomaco dei più vecchi se ne formi uno che pulsa.',
     level: 8,
     hp: 110,
     attack: 19,
@@ -325,7 +328,7 @@ const monsters = <MonsterDef>[
     agility: 3,
     xp: 60,
     coins: 18,
-    skills: [MonsterSkill('Indurimento', MonsterSkillKind.difesa, chance: 0.25)],
+    skills: [MonsterSkill('Pelle di pietra', MonsterSkillKind.difesa, chance: 0.25)],
     drops: [
       DropEntry('polvere_cristallo', 0.7, min: 1, max: 2),
       DropEntry('cuore_quarzo', 0.06),
@@ -371,23 +374,26 @@ const monsters = <MonsterDef>[
     color: Color(0xFF8A8F94),
   ),
   MonsterDef(
-    id: 'cultista',
-    name: 'Cultista delle rovine',
-    description: 'Prega il Colosso e brucia chi si avvicina.',
+    id: 'locusta',
+    name: 'Locusta mangiauomini',
+    description: 'Grande come un cane, con un carapace che sembra bronzo. Ha spolpato le rovine fino all\'ultimo abitante.',
     level: 10,
-    hp: 80,
-    attack: 25,
-    defense: 9,
-    agility: 12,
+    hp: 78,
+    attack: 24,
+    defense: 12,
+    agility: 14,
     xp: 66,
-    coins: 26,
-    skills: [MonsterSkill('Fiamma oscura', MonsterSkillKind.brucia, power: 1.3, chance: 0.3)],
-    drops: [
-      DropEntry('tessuto_rituale', 0.25),
-      DropEntry('brace_eterna', 0.12),
+    coins: 22,
+    skills: [
+      MonsterSkill('Morso vorace', MonsterSkillKind.risucchio, chance: 0.25),
+      MonsterSkill('Balzo', MonsterSkillKind.multiplo, power: 0.6, chance: 0.2),
     ],
-    icon: Icons.whatshot,
-    color: Color(0xFF8E3B46),
+    drops: [
+      DropEntry('carapace_locusta', 0.5),
+      DropEntry('carne_locusta', 0.4),
+    ],
+    icon: Icons.bug_report,
+    color: Color(0xFF9C5A4A),
   ),
 
   // ── Boss del piano 5 ──
@@ -413,6 +419,7 @@ const monsters = <MonsterDef>[
       DropEntry('bronzo_antico', 1.0, min: 2, max: 3),
       DropEntry('nucleo_bronzo', 0.35),
       DropEntry('cuore_guardiano', 0.08),
+      DropEntry('brace_eterna', 0.3),
     ],
     icon: Icons.precision_manufacturing,
     color: Color(0xFFC08A3E),
@@ -818,4 +825,16 @@ final Map<String, MonsterDef> monstersById = {
   for (final m in monsters) m.id: m,
 };
 
-MonsterDef monsterById(String id) => monstersById[id]!;
+// Mostri sostituiti: i salvataggi vecchi che li nominano usano il sostituto.
+const _replacedMonsters = {
+  'cultista': 'locusta',
+  'coboldo_minatore': 'scavatore',
+  'golem_quarzo': 'troll_caverne',
+  'rana_gigante': 'rospo_palude',
+  'sanguisuga': 'strisciante',
+  'spirito_nebbia': 'annegato',
+  'micotide': 'goblin',
+  'folletto_spinoso': 'spirito_foresta',
+};
+
+MonsterDef monsterById(String id) => monstersById[_replacedMonsters[id] ?? id]!;

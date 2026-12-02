@@ -77,9 +77,9 @@ const fixedCommissions = <Commission>[
   Commission(
     id: 'f_sanguisughe',
     title: 'Acque infestate',
-    description: 'Il popolo delle palafitte non riesce più a pescare.',
+    description: 'Gli striscianti escono dal fango di notte e il popolo delle palafitte non osa più pescare.',
     type: CommissionType.caccia,
-    targetId: 'sanguisuga',
+    targetId: 'strisciante',
     amount: 5,
     rewardCoins: 150,
     rewardMaterials: {'sangue_denso': 1},
@@ -88,7 +88,7 @@ const fixedCommissions = <Commission>[
   Commission(
     id: 'f_rane',
     title: 'Festa alla locanda',
-    description: 'Il cuoco della locanda prepara un banchetto e gli mancano le rane.',
+    description: 'Il cuoco della locanda prepara un banchetto e gli mancano le cosce di rospo.',
     type: CommissionType.consegna,
     targetId: 'coscia_rana',
     amount: 6,
@@ -99,9 +99,9 @@ const fixedCommissions = <Commission>[
   Commission(
     id: 'f_coboldi',
     title: 'Miniera contesa',
-    description: 'I coboldi hanno occupato una miniera dei nani.',
+    description: 'Gli scavatori delle profondità hanno occupato una miniera dei nani.',
     type: CommissionType.caccia,
-    targetId: 'coboldo_minatore',
+    targetId: 'scavatore',
     amount: 6,
     rewardCoins: 250,
     rewardMaterials: {'pepita_argento': 1},

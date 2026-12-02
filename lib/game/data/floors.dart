@@ -31,15 +31,16 @@ const floors = <FloorDef>[
     name: 'Bosco Sussurrante',
     biome: 'Foresta',
     description:
-        'Querce millenarie che si parlano col vento. Tra le radici vivono '
-        'i folletti, che non amano gli stranieri, e gli orsi, che non amano nessuno.',
-    monsterIds: ['micotide', 'ragno_tessitore', 'folletto_spinoso', 'orso_bruno'],
+        'Querce millenarie che si parlano col vento. Tra le radici si nascondono '
+        'i goblin, gli spiriti del bosco vegliano sugli alberi e gli orsi non amano nessuno.',
+    monsterIds: ['goblin', 'ragno_tessitore', 'spirito_foresta', 'orso_bruno'],
     gatherables: [
       DropEntry('legno_quercia', 0.5, min: 1, max: 3),
       DropEntry('lino_selvatico', 0.4, min: 1, max: 2),
       DropEntry('porcini', 0.4, min: 1, max: 2),
       DropEntry('miele_selvatico', 0.15),
       DropEntry('erba_medica', 0.3, min: 1, max: 2),
+      DropEntry('cappello_fungo', 0.15),
     ],
     color: Color(0xFF3F7D4E),
     icon: Icons.forest,
@@ -51,7 +52,7 @@ const floors = <FloorDef>[
     description:
         'Acqua ferma, nebbia bassa, case su palafitte di un popolo silenzioso. '
         'Qualcosa si muove sempre appena fuori dalla vista.',
-    monsterIds: ['rana_gigante', 'sanguisuga', 'spirito_nebbia', 'lucertola_palude'],
+    monsterIds: ['rospo_palude', 'strisciante', 'annegato', 'lucertola_palude'],
     gatherables: [
       DropEntry('giunco', 0.5, min: 1, max: 3),
       DropEntry('erba_palude', 0.45, min: 1, max: 2),
@@ -66,8 +67,8 @@ const floors = <FloorDef>[
     biome: 'Caverne',
     description:
         'Un labirinto sotterraneo illuminato da cristalli che pulsano. '
-        'I coboldi lo scavano da generazioni e non vogliono dividerlo.',
-    monsterIds: ['pipistrello', 'coboldo_minatore', 'verme_rocce', 'golem_quarzo'],
+        'Gli scavatori lo allargano da generazioni e i troll ne mangiano i cristalli.',
+    monsterIds: ['pipistrello', 'scavatore', 'verme_rocce', 'troll_caverne'],
     gatherables: [
       DropEntry('cristallo_grezzo', 0.45, min: 1, max: 2),
       DropEntry('minerale_ferro', 0.45, min: 1, max: 2),
@@ -83,11 +84,13 @@ const floors = <FloorDef>[
     description:
         'Una città di pietra bianca, abbandonata da secoli. Al centro, '
         'immobile sulla piazza, il Colosso di Bronzo aspetta chi vuole salire.',
-    monsterIds: ['scheletro_soldato', 'gargoyle', 'cultista'],
+    monsterIds: ['scheletro_soldato', 'gargoyle', 'locusta'],
     bossId: 'colosso_bronzo',
     gatherables: [
       DropEntry('bronzo_ossidato', 0.4, min: 1, max: 2),
       DropEntry('edera_antica', 0.4, min: 1, max: 2),
+      DropEntry('tessuto_rituale', 0.15),
+      DropEntry('brace_eterna', 0.08),
     ],
     color: Color(0xFFC9B48A),
     icon: Icons.account_balance,

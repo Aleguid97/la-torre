@@ -93,11 +93,18 @@ const materials = <MaterialDef>[
       description: 'Brillano debolmente al buio.'),
   MaterialDef(
       id: 'cappello_fungo',
-      name: 'Cappello di micotide',
+      name: 'Fungo delle querce',
       category: MaterialCategory.erba,
       rarity: Rarity.nonComune,
       value: 9,
-      description: 'Concentra le proprietà curative del bosco.'),
+      description: 'Cresce solo all\'ombra delle querce più vecchie. Concentra le proprietà curative del bosco.'),
+  MaterialDef(
+      id: 'ferraglia_goblin',
+      name: 'Ferraglia goblin',
+      category: MaterialCategory.metallo,
+      rarity: Rarity.comune,
+      value: 5,
+      description: 'Chiodi, fibbie e lame spuntate rubate ai viandanti. Rifusa, torna buon ferro.'),
   MaterialDef(
       id: 'seta_ragno',
       name: 'Seta di ragno',
@@ -115,11 +122,11 @@ const materials = <MaterialDef>[
       description: 'Maneggiare con cura. Infonde veleno nelle armi.'),
   MaterialDef(
       id: 'spina_folletto',
-      name: 'Spina di folletto',
+      name: 'Spina di rovo antico',
       category: MaterialCategory.legno,
       rarity: Rarity.nonComune,
       value: 9,
-      description: 'Legno vivo, duro e leggero.'),
+      description: 'Cresce sulle spalle degli spiriti della foresta. Legno vivo, duro e leggero.'),
   MaterialDef(
       id: 'pelle_orso',
       name: 'Pelle d\'orso',
@@ -173,11 +180,11 @@ const materials = <MaterialDef>[
   // ── Piano 3: Palude Nebbiosa ──
   MaterialDef(
       id: 'coscia_rana',
-      name: 'Coscia di rana',
+      name: 'Coscia di rospo',
       category: MaterialCategory.carne,
       rarity: Rarity.comune,
       value: 6,
-      description: 'Una prelibatezza, dicono.'),
+      description: 'Una prelibatezza, dicono. Basta non pensare da dove viene.'),
   MaterialDef(
       id: 'pelle_viscida',
       name: 'Pelle viscida',
@@ -207,7 +214,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.raro,
       element: Elemento.gelo,
       value: 35,
-      description: 'Freddo come una tomba. Con due spine di folletto diventerebbe un arco di nebbia.'),
+      description: 'Freddo come una tomba. Con due spine di rovo antico diventerebbe un arco di nebbia.'),
   MaterialDef(
       id: 'scaglia_lucertola',
       name: 'Scaglia di lucertola',
@@ -280,7 +287,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.epico,
       element: Elemento.fulmine,
       value: 120,
-      description: 'Vibra di energia. Incastonato su un bastone scaricherebbe fulmini.'),
+      description: 'Si forma nello stomaco dei troll più vecchi. Vibra di energia: incastonato su un bastone scaricherebbe fulmini.'),
   MaterialDef(
       id: 'carne_verme',
       name: 'Carne di verme',
@@ -333,12 +340,26 @@ const materials = <MaterialDef>[
       value: 16,
       description: 'Pietra viva, ancora tiepida.'),
   MaterialDef(
+      id: 'carapace_locusta',
+      name: 'Carapace di locusta',
+      category: MaterialCategory.osso,
+      rarity: Rarity.nonComune,
+      value: 16,
+      description: 'Leggero e duro come il bronzo. Gli armaioli delle rovine ci facevano scudi.'),
+  MaterialDef(
+      id: 'carne_locusta',
+      name: 'Carne di locusta',
+      category: MaterialCategory.carne,
+      rarity: Rarity.comune,
+      value: 8,
+      description: 'Croccante. Nelle rovine è l\'unica carne che si trova.'),
+  MaterialDef(
       id: 'tessuto_rituale',
       name: 'Tessuto rituale',
       category: MaterialCategory.fibra,
       rarity: Rarity.raro,
       value: 40,
-      description: 'Ricamato con simboli che bruciano gli occhi.'),
+      description: 'Strappato agli altari delle rovine. Ricamato con simboli che bruciano gli occhi.'),
   MaterialDef(
       id: 'brace_eterna',
       name: 'Brace eterna',
@@ -346,7 +367,7 @@ const materials = <MaterialDef>[
       rarity: Rarity.raro,
       element: Elemento.fuoco,
       value: 45,
-      description: 'Non si spegne mai. Brann giura che col bronzo antico diventa una lama che arde.'),
+      description: 'Arde ancora nei bracieri delle rovine, dove nessuno la alimenta da secoli. Brann giura che col bronzo antico diventa una lama che arde.'),
   MaterialDef(
       id: 'bronzo_ossidato',
       name: 'Bronzo ossidato',
